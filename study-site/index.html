@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="foxface" viewBox="0 0 200 150"><path class="f" d="M30 64L44 10 80 36c13-4 27-4 40 0l36-26 14 54c2 30-40 68-70 76-30-8-72-46-70-76z"/><path class="w" d="M31 74c24-2 46 10 57 32 5 9 19 9 24 0 11-22 33-34 57-32-6 28-41 58-69 66-28-8-63-38-69-66z"/><path class="k" d="M44 10l-6 22 21-11zM156 10l6 22-21-11z"/><ellipse class="k" cx="100" cy="122" rx="8" ry="6"/></symbol>
+  <symbol id="logo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#c8f0d8"/><g transform="translate(20 42) scale(.8)" class="art"><use href="#foxface" width="200" height="150"/><circle class="k" cx="72" cy="70" r="7"/><circle class="k" cx="128" cy="70" r="7"/></g></symbol>
+  <symbol id="peek" viewBox="0 0 200 172"><g transform="translate(0 12)"><use href="#foxface" width="200" height="150"/><circle class="k" cx="72" cy="70" r="6"/><circle class="k" cx="128" cy="70" r="6"/></g><rect class="k" x="20" y="136" width="38" height="32" rx="16"/><rect class="k" x="142" y="136" width="38" height="32" rx="16"/></symbol>
+  <symbol id="foxbooks" viewBox="0 0 380 300"><ellipse class="k" cx="196" cy="286" rx="176" ry="10"/><rect x="50" y="248" width="280" height="36" rx="7" fill="#cfe6fb"/><rect x="74" y="212" width="236" height="36" rx="7" fill="#c8f0d8"/><rect x="58" y="180" width="262" height="32" rx="7" fill="#fbe98a"/><path d="M76 248v36M92 248v36M290 212v36M274 212v36M80 180v32M120 266h90M130 230h70M150 196h100"/><path class="f" d="M280 179c66 4 92-52 50-100-2 32-30 38-48 56z"/><path class="w" d="M330 79c20 23 25 48 17 67-9-14-21-17-32-21 9-12 15-25 15-46z"/><path class="f" d="M96 180c-8-52 30-78 88-76 62 2 122 18 118 76z"/><path d="M246 180c-8-26 8-42 28-42"/><path class="k" d="M152 180c0-15 36-15 36 0zM250 180c0-13 32-13 32 0z"/><g transform="translate(38 66) scale(.82)"><use href="#foxface" width="200" height="150"/><path d="M58 68c5 8 17 8 22 0M120 68c5 8 17 8 22 0"/></g><path d="M212 70h15l-15 17h15M240 40h20l-20 23h20"/></symbol>
+</svg>
+<div id="home" hidden>
+  <header class="top">
+    <strong class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Study Sync</strong>
+    <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <button data-auth="in">Sign in</button><button class="main" data-auth="up">Start free</button>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Know what's due. <em>Understand it</em> before the test.</h1>
+      <p>The study app that already knows your classes, your deadlines and what you got wrong last time.</p>
+      <div class="actions"><button class="main big" data-auth="up">Start free</button><button class="big" id="lookAround">Look around first</button></div>
+      <svg class="art scenery" viewBox="0 0 1160 330" role="img" aria-label="A fox asleep on a stack of books beside a lamp, a plant and a mug">
+        <g><ellipse class="k" cx="150" cy="316" rx="80" ry="8"/><path d="M150 236C148 190 150 160 152 120M150 210C120 200 100 176 98 142c32 4 52 28 52 68zM151 178c4-34 24-54 56-58 0 36-20 58-56 58zM152 128c-18-20-18-48 0-72 18 24 18 52 0 72z" fill="#c8f0d8"/><path class="w" d="M106 236h90l-12 78h-66z"/><path d="M110 256h82"/></g>
+        <g transform="translate(272 214)"><ellipse class="k" cx="44" cy="102" rx="58" ry="7"/><path class="w" d="M8 26h66v58c0 10-8 18-18 18H26c-10 0-18-8-18-18z"/><path d="M74 42c30-8 30 40 0 34M28 10c-8-10 8-14 0-26M50 10c-8-10 8-14 0-26"/></g>
+        <use href="#foxbooks" x="390" y="16" width="380" height="300"/>
+        <g><path d="M876 134l-60 176h196l-56-150z" fill="#fbe98a" stroke="none" opacity=".55"/><ellipse class="k" cx="1040" cy="316" rx="74" ry="8"/><path class="w" d="M996 312c0-16 88-16 88 0z"/><path d="M1040 300L1064 170 960 88"/><circle class="w" cx="1064" cy="170" r="7"/><path class="w" d="M866 130c4-44 40-74 86-62l24 14c10 38-6 70-22 84z"/></g>
+        <g transform="rotate(-9 330 80)"><rect class="w" x="286" y="36" width="92" height="84" rx="8"/><path d="M286 60h92M308 28v16M356 28v16M314 88l14 14 26-28"/></g>
+        <g transform="rotate(8 800 60)"><rect x="764" y="26" width="86" height="58" rx="8" fill="#cfe6fb"/><path d="M782 46h50M782 62h32"/></g>
+      </svg>
+    </section>
+    <section id="lessons" aria-labelledby="lessonsTitle">
+      <h2 id="lessonsTitle">Say “I don't get this.” Get a lesson <em>made for you</em></h2>
+      <p class="lead">It checks your slides, your next test and your past mistakes, then makes a video that clears up exactly what you mixed up.</p>
+      <div id="homeVideo"></div>
+      <p class="under"><span class="tier">Pro</span> This is an example. On every plan, you can get a written explanation made the same way.</p>
+    </section>
+    <section id="why" aria-labelledby="whyTitle">
+      <h2 id="whyTitle">A chatbot waits for you to explain. <em>This already knows.</em></h2>
+      <div class="versus">
+        <article><h3>Stuck, with a regular chatbot</h3><ol><li>Find the right slides and upload them</li><li>Explain what your class has covered</li><li>Remember what you got wrong last time</li><li>Work out what to ask</li><li>Read a long answer</li><li>Remember to study it again before the test</li></ol></article>
+        <article><h3>Stuck, with Study Sync</h3><ol><li>Press “I don't get this”</li><li>Watch the lesson</li></ol><ul><li>Uses your own class files</li><li>Knows when your test is</li><li>Clears up your past mistakes</li><li>Puts a review on your calendar in one click</li></ul></article>
+      </div>
+      <div id="loopPic"></div>
+    </section>
+    <section id="how" aria-labelledby="howTitle">
+      <h2 id="howTitle">See it <em>do the work</em></h2>
+      <div id="demoList" role="group" aria-label="Features"></div>
+      <div class="deck"><svg class="art peek"><use href="#peek"/></svg><i></i><i></i>
+        <div class="demo"><div class="say"><span id="demoTier"></span><h3 id="demoTitle"></h3><p id="demoText"></p><div class="actions"><button class="main" data-auth="up">Try it free</button><button id="demoPlay">Pause</button></div></div><div class="stageBox"><div id="stage"></div><div id="demoDots"></div></div></div>
+      </div>
+    </section>
+    <section id="pro" aria-labelledby="proTitle">
+      <h2 id="proTitle">What <em>Pro</em> does for you</h2>
+      <div class="proGrid">
+        <article><h3>Know your grade before you turn it in</h3><p>Every line of the rubric gets a score, a reason, and one change that would earn more points.</p><div id="proGrade"></div></article>
+        <article><h3>Read a lot more at once</h3><p>Pro reads five times as much as Free in one go, so long chapters and whole units fit.</p><div id="proRead"></div></article>
+        <article class="wide"><div><h3>A video lesson every time you are stuck</h3><p>Press “I don't get this” on any question. You get a voice, moving scenes and a quiz, built around what you missed.</p></div><div class="actions"><button class="main big" id="proVideo">Watch the example</button><button class="big" data-auth="up">Start free</button></div></article>
+      </div>
+    </section>
+    <section id="pricing" aria-labelledby="priceTitle">
+      <h2 id="priceTitle">Start free. <em>Upgrade</em> if you need to.</h2>
+      <div class="plans"></div>
+    </section>
+    <section id="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">FAQ</h2>
+      <div>
+        <details><summary>Why not just use ChatGPT?</summary><p>ChatGPT is great for quick questions. Study Sync is built around your classes. Your files, deadlines, quizzes and past mistakes are in one place, so each lesson, test and study plan uses all of them without you setting it up every time.</p></details>
+        <details><summary>Will it write my essay?</summary><p>Yes. Give it the question and it writes a full draft at the length you pick. You can add your own ideas, edit it, or ask for changes. Check the facts, add your sources, and follow your class's rules on using AI.</p></details>
+        <details><summary>Will it do my homework?</summary><p>Yes. It answers every question on a worksheet and shows the steps, so you can see how each one works. You can also ask for just a hint, or have it check your own answer.</p></details>
+        <details><summary>What is a video lesson?</summary><p>A lesson that plays like a video. It has animated scenes, a voice that explains each part, and a short quiz. It plays inside Study Sync and is made from your files or any topic.</p></details>
+        <details><summary>Can the AI be wrong?</summary><p>Yes. Check important answers against your class materials, and treat grades from the grader as practice.</p></details>
+        <details><summary>Where is my work kept?</summary><p>In this test version, everything stays in the browser you use. It does not show up on your other devices yet.</p></details>
+        <details><summary>What files can it read?</summary><p>PDFs, Word documents, PowerPoint slides, text files, photos and scans. Messy handwriting can be misread, so check the text it finds.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><strong class="brand">Study Sync</strong><span>Test version. Accounts and plans work on this computer only.</span></footer>
+</div>
+<div id="shell" hidden>
+  <aside id="side">
+    <strong class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Study Sync</strong>
+    <nav id="nav" aria-label="Main">
+      <button id="navHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+      <button id="navCal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Calendar</span></button>
+      <button id="navClasses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7a1 1 0 0 1 1 1v14a2 2 0 0 0-2-2H4zM20 5h-7a1 1 0 0 0-1 1v14a2 2 0 0 1 2-2h6z"/></svg><span>Classes</span></button>
+      <button id="navStudy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l10 5-10 5L2 9zM6 11.5V17c3 2.500 9 2.500 12 0v-5.500"/></svg><span>Study</span></button>
+    </nav>
+    <div id="sideFoot">
+      <button id="navPlan"><span id="planName"></span><span id="planUse"></span><span class="meter"><i id="planBar"></i></span></button>
+      <button id="menuBtn"><span id="face"></span><span id="whoName"></span></button>
+    </div>
+  </aside>
+  <div id="content">
+    <div id="bar"><div id="tabs" role="group" aria-label="Views" hidden></div><p id="status" aria-live="polite"></p><button id="findBtn">Search</button><button id="aiStop" hidden>Stop AI</button><button id="syncBtn">Sync now</button><button id="askBtn">Ask</button><button id="addBtn" class="main">Add work</button></div>
+    <main id="dashPage" class="page" hidden></main>
+    <main id="progressPage" class="page" hidden>
+      <h1>Progress</h1><p id="skillInfo" class="soft"></p><div id="skillGroups"></div>
+      <section class="dash"><h2>Grade calculator</h2>
+        <div class="fields"><label>Class<select id="gradeClass"></select></label><label>Grade you want %<input id="gradeGoal" type="number" min="0" max="110"></label></div>
+        <div id="gradeRowsBox"></div><div class="actions"><button id="gradeAdd" type="button">Add a grade</button></div><p id="gradeOut" class="gradeOut" aria-live="polite"></p>
+      </section>
+    </main>
+    <main id="libraryPage" class="page" hidden><div class="calHead"><h1>Files</h1><button id="libAdd">Add a file</button></div><label class="libFind">Search inside your files<input id="libFind" type="text" autocomplete="off"></label><div id="libList"></div></main>
+    <main id="planPage" class="page" hidden><h1>Your plan</h1><p id="planNow" class="soft"></p><div class="plans"></div></main>
+<section id="menu" hidden>
+  <div>
+    <h2>Account</h2>
+    <p id="acctInfo"></p>
+    <div class="actions"><button id="tourBtn">Show me around</button><button id="signOut">Sign out</button><button id="acctDelete">Delete account</button></div>
+  </div>
+  <div>
+    <h2>Reminders</h2>
+    <label class="check"><input type="checkbox" id="remind"> Remind me before work is due</label>
+    <div id="remindAt" class="checks"><label class="check"><input type="checkbox" value="168"> 1 week</label><label class="check"><input type="checkbox" value="72"> 3 days</label><label class="check"><input type="checkbox" value="24"> 1 day</label><label class="check"><input type="checkbox" value="12"> 12 hours</label><label class="check"><input type="checkbox" value="6"> 6 hours</label><label class="check"><input type="checkbox" value="1"> 1 hour</label></div>
+    <p id="remindMsg" class="soft" aria-live="polite">Reminders show while this page is open.</p>
+  </div>
+  <div>
+    <h2>What comes first</h2>
+    <label>Study minutes a day<input type="number" id="perDay" min="10" max="600" step="10"></label>
+    <p class="soft">Slide up what matters more to you.</p><div id="weightBox"></div><button id="weightReset">Use the normal settings</button>
+  </div>
+  <div>
+    <h2>Connected calendars</h2>
+    <div id="feedList"></div>
+    <button id="feedMore">Add a calendar</button>
+  </div>
+  <div>
+    <h2>Classes to show</h2>
+    <div id="classes"></div>
+  </div>
+  <div>
+    <h2>Your data</h2>
+    <p class="soft">Classes and files are saved in this browser only.</p>
+    <h3>AI</h3><p id="aiWhich" class="soft"></p><p id="aiSpend" class="soft"></p>
+    <button id="exportBtn">Download my data</button> <button id="wipe">Delete my data</button>
+  </div>
+</section>
+<section id="intro" hidden>
+  <svg class="art introFox" aria-hidden="true"><use href="#foxbooks"/></svg>
+  <h1>Add your first class</h1>
+  <p>Then add what is due, and your calendar fills in.</p>
+  <button id="introClass" class="main">Add my first class</button>
+  <button id="demo">Look around with a sample class</button>
+</section>
+<dialog id="add" aria-labelledby="addTitle">
+  <form id="addForm">
+    <h2 id="addTitle">What are you adding?</h2>
+    <div id="add1"><div id="kindGrid"></div></div>
+    <div id="add2" hidden>
+      <div class="ways"><button type="button" id="wayPhoto">Take a picture</button><button type="button" id="wayFile">Upload a file</button><button type="button" id="wayPaste">Copy and paste</button><button type="button" id="wayType">Type it myself</button></div>
+      <div id="camBox" hidden><video id="cam" autoplay playsinline muted></video><div class="actions"><button type="button" class="main" id="camSnap">Take picture</button><button type="button" id="camDone" hidden></button></div></div>
+      <div id="pasteBox" hidden><label>Paste it here<textarea id="fPaste" rows="8"></textarea></label><div class="actions"><button type="button" class="main" id="pasteGo">Next</button></div></div>
+      <input id="fFiles" type="file" multiple hidden accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md,.ics"><input id="fPhoto" type="file" accept="image/*" capture="environment" hidden>
+    </div>
+    <div id="add3" hidden>
+      <ul id="addFiles"></ul>
+      <details id="foundBox" hidden><summary>Check the text from your picture</summary><textarea id="fFound" rows="7" aria-label="Text from your picture"></textarea></details>
+      <label>Name<input id="fTitle" type="text" autocomplete="off"></label>
+      <label>Class<input id="fClass" type="text" list="classNames" autocomplete="off"></label><datalist id="classNames"></datalist>
+      <div id="classPick" class="picks"></div>
+      <label><span id="dueLabel">Due date</span><input id="fDue" type="date"></label>
+      <fieldset id="thenBox" hidden><legend>What do you want to do with it?</legend><div id="thenPick" class="picks"></div></fieldset>
+      <label id="partRow" hidden>Which chapter or pages? (optional)<input id="fPart" type="text" autocomplete="off" placeholder="For example: chapter 5, or pages 10-14"></label>
+      <details id="moreBox"><summary>More details</summary>
+        <div class="fields"><label>Type<select id="fKind"></select></label><label>Minutes needed<input id="fMinutes" type="number" min="0" placeholder="Estimate it"></label><label>% of your grade<input id="fWeight" type="number" min="0" max="100"></label>
+        <label>Importance<select id="fImportance"><option value="0">Not set</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></label>
+        <label>Difficulty<select id="fDifficulty"><option value="0">Not set</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label></div>
+        <label>Instructions<textarea id="fText" rows="4"></textarea></label>
+      </details>
+    </div>
+    <p id="addMsg" class="soft" aria-live="polite"></p>
+    <div class="actions"><button class="main" id="addSave" hidden>Save</button><button type="button" id="addBack" hidden>Back</button><button type="button" id="addCancel">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+  <form id="welcomeForm">
+    <svg class="art authFox" aria-hidden="true"><use href="#peek"/></svg>
+    <h2 id="welcomeTitle">What are you taking?</h2>
+    <p class="soft">Tap your classes. You can change them any time.</p>
+    <div id="subjects" class="picks"></div>
+    <div class="askRow"><input id="wOther" type="text" placeholder="Type another class" aria-label="Type another class" autocomplete="off"><button type="button" id="wAdd">Add</button></div>
+    <button type="button" id="wPhoto" class="link">Use a picture or file of my schedule</button><input type="file" id="wFile" accept="image/*,.pdf,.docx,.txt" hidden>
+    <p id="wMsg" class="soft" aria-live="polite"></p>
+    <div class="actions"><button class="main big" id="wDone">Done</button><button type="button" id="wSkip">Skip</button></div>
+  </form>
+</dialog>
+<dialog id="feedDialog" aria-labelledby="feedTitle">
+  <h2 id="feedTitle">Connect your classes</h2>
+  <label for="feedUrl">Paste your calendar link</label>
+  <input id="feedUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Ends in .ics">
+  <p id="feedMsg" class="soft" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="feedAdd" class="main">Connect</button><button type="button" id="feedClose">Cancel</button></div>
+  <details><summary>Where is my Canvas link?</summary><p>In Canvas, open Calendar, choose Calendar Feed, and copy the link.</p></details>
+  <details><summary>Where is my Google Classroom link?</summary><p>Open <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noreferrer">Google Calendar settings</a> on a computer. Pick your class on the left, then copy "Secret address in iCal format". Some school accounts do not show it.</p></details>
+  <p class="soft">Keep this link private. Anyone who has it can see your deadlines. It is saved only in this browser.</p>
+  <button type="button" id="useAddon">Use the browser add-on instead</button>
+</dialog>
+<dialog id="get" aria-labelledby="getTitle">
+  <h2 id="getTitle">Add Study Sync to Chrome</h2>
+  <p>This lets your page read your classes. You only do it once, and this window moves on by itself when it is done.</p>
+  <p class="soft">Test version: open chrome://extensions, turn on Developer mode, choose Load unpacked, and pick the study-sync folder.</p>
+  <button type="button" id="getClose">Not now</button>
+</dialog>
+<dialog id="pickAccount" aria-labelledby="pickTitle">
+  <h2 id="pickTitle">Which account has your classes?</h2>
+  <div id="accounts"></div>
+  <button type="button" id="pickClose">Cancel</button>
+</dialog>
+<dialog id="classDialog" aria-labelledby="classTitle">
+  <form id="classForm">
+    <h2 id="classTitle">Add a class</h2>
+    <label>Class name<input id="cName" type="text" autocomplete="off"></label>
+    <label>Teacher<input id="cTeacher" type="text" autocomplete="off"></label>
+    <fieldset><legend>Days it meets</legend><div id="cDays"></div></fieldset>
+    <label>Start time<input id="cTime" type="time"></label>
+    <fieldset><legend>Color</legend><div id="cColors"></div></fieldset>
+    <p id="classMsg" class="late" aria-live="polite"></p>
+    <div class="actions"><button class="main">Save</button><button type="button" id="classCancel">Cancel</button><button type="button" id="cRemove" hidden>Delete class</button></div>
+  </form>
+</dialog>
+<main id="todoPage" class="page" hidden>
+  <div class="calHead"><h1>To-do</h1><span id="todoCount" class="soft"></span></div>
+  <form id="todoForm">
+    <div class="quickAdd"><input id="tTitle" type="text" autocomplete="off" aria-label="What do you need to do?" placeholder="Add something to do"><input id="tDue" type="date" aria-label="Due"><button class="main">Add</button></div>
+    <details><summary>Add details</summary><div class="fields">
+      <label>Class<input id="tClass" type="text" list="classNames2" autocomplete="off"></label><datalist id="classNames2"></datalist>
+      <label>List<input id="tList" type="text" list="listNames" autocomplete="off"></label><datalist id="listNames"></datalist>
+      <label>Importance<select id="tImp"><option value="0">Not set</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></label>
+      <label>Difficulty<select id="tDiff"><option value="0">Not set</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label>
+    </div></details>
+  </form>
+  <p id="todoMsg" class="soft" aria-live="polite"></p>
+  <div id="todoList"></div>
+  <details class="filterBox"><summary id="filterName">Filter and sort</summary><div class="fields filters" role="group" aria-label="Filters">
+    <label>Show<select id="fShow"><option value="open">To do</option><option value="done">Done</option><option value="all">Everything</option></select></label>
+    <label>List<select id="fList"></select></label>
+    <label>Class<select id="fCourse"></select></label>
+    <label>Due<select id="fDueIn"><option value="">Any time</option><option value="week">Next 7 days</option><option value="late">Past due</option><option value="none">No due date</option></select></label>
+    <label>Importance<select id="fImp"><option value="">Any</option><option value="3">High</option><option value="2">Medium</option><option value="1">Low</option><option value="0">Not set</option></select></label>
+    <label>Difficulty<select id="fDiff"><option value="">Any</option><option value="3">Hard</option><option value="2">Medium</option><option value="1">Easy</option><option value="0">Not set</option></select></label>
+    <label>Time needed<select id="fTime"><option value="">Any</option><option value="20">20 min or less</option><option value="45">45 min or less</option><option value="90">90 min or less</option></select></label>
+    <label>View<select id="fView"><option value="">List</option><option value="board">Board</option><option value="matrix">Urgent and important</option></select></label>
+    <label>Sort by<select id="fSort"><option value="due">Due date</option><option value="smart">What to do first</option><option value="quick">Shortest first</option><option value="grade">Biggest grade effect</option><option value="weak">Weakest class</option><option value="imp">Most important</option><option value="hard">Hardest first</option><option value="easy">Easiest first</option><option value="course">Class</option></select></label>
+    <button type="button" id="fClear">Clear filters</button>
+  </div></details>
+  <div id="weekBox" class="dashGrid"></div>
+</main>
+<main id="studyPage" class="page" hidden>
+  <div id="tools"></div>
+  <div id="toolBox"><button type="button" id="allTools" class="back">← All study tools</button>
+  <div class="studyGrid">
+    <form id="studyForm">
+      <h1 id="toolName"></h1>
+      <p id="toolHint" class="soft"></p>
+      <label>What to use<select id="src"></select></label>
+      <div id="ownRow" hidden><label>File<input id="ownFile" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md"></label><label>Or paste text<textarea id="ownText" rows="5"></textarea></label></div>
+      <div id="focusRow"><label><span id="focusLabel"></span><input id="focus" type="text" autocomplete="off"></label></div>
+      <div id="sumRow"><label>Format<select id="sumLength"><option value="short">Short summary</option><option value="tiny">One or two sentences</option><option value="long">Detailed summary</option><option value="notes">Bullet-point notes</option><option value="cornell">Cornell notes</option><option value="review">Exam review sheet</option><option value="vocab">Vocabulary list</option><option value="formulas">Formula sheet</option><option value="time">Timeline</option></select></label></div>
+      <div id="essayRow"><label>Length<select id="essaySize"><option value="300">About 300 words</option><option value="500" selected>About 500 words</option><option value="800">About 800 words</option><option value="1200">About 1,200 words</option></select></label><label>Your own ideas (optional)<textarea id="essayNotes" rows="3"></textarea></label></div>
+      <div id="vidRow"><label>Length<select id="vidLength"><option value="4" selected>Quick, about 2 minutes</option><option value="6">Full, about 3 minutes</option><option value="9">In depth, about 4 minutes</option></select></label></div>
+      <div id="picRow"><label>Kind<select id="picKind"><option value="auto">Choose for me</option><option value="steps">Steps</option><option value="cycle">Cycle</option><option value="web">Idea web</option><option value="timeline">Timeline</option><option value="compare">Compare two things</option></select></label></div>
+      <div id="gradeRows"><label>Teacher's rubric<textarea id="rubric" rows="6"></textarea></label><label>Or open a rubric file<input id="rubricFile" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md"></label><label>Your work<textarea id="myWork" rows="8"></textarea></label><label>Or open your file<input id="workFile" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md"></label></div>
+      <div class="actions"><button id="make" class="main"></button><button type="button" id="blankDeck">Make my own</button></div>
+      <p id="studyNote" class="soft" aria-live="polite"></p>
+      <div id="saved"></div>
+    </form>
+    <section id="result" aria-label="Result"></section>
+  </div></div>
+</main>
+<aside id="chatPage" aria-label="Assistant" hidden>
+  <div class="calHead"><h2>Ask anything</h2><button id="chatClear">Clear</button><button id="chatClose">Close</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <form id="chatForm">
+    <label>Read from<select id="chatSrc"></select></label>
+    <div class="askRow"><textarea id="chatInput" rows="2" aria-label="Your question" placeholder="Ask a question"></textarea><button class="main">Send</button></div>
+    <p id="chatNote" class="soft" aria-live="polite"></p>
+  </form>
+</aside>
+<dialog id="stuck" aria-labelledby="stuckTitle">
+  <h2 id="stuckTitle">What don't you get?</h2>
+  <textarea id="stuckTopic" rows="2" aria-label="What you don't get" placeholder="A question, a word or a whole idea"></textarea>
+  <div id="stuckIdeas" class="picks"></div>
+  <div id="stuckKnows"></div>
+  <div class="actions"><button type="button" class="main" id="stuckVideo"></button><button type="button" id="stuckLesson"></button><button type="button" id="stuckExplain">Explain it now</button><button type="button" id="stuckCancel">Close</button></div>
+  <p id="stuckNote" class="soft" aria-live="polite"></p><div id="stuckOut" class="text" aria-live="polite"></div>
+</dialog>
+<dialog id="find" aria-label="Search"><input id="findBox" type="text" placeholder="Search work, files and pages" aria-label="Search work, files and pages" autocomplete="off"><div id="findList"></div><p class="soft">Press Ctrl+K anywhere to open this.</p></dialog>
+<dialog id="aiGet" aria-labelledby="aiGetTitle">
+  <h2 id="aiGetTitle">Get the free AI</h2>
+  <p>Chrome downloads its AI once. It is several GB, so use Wi-Fi. After that it runs on your computer and your work stays here.</p>
+  <p id="aiGetMsg" class="soft" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="aiGetGo" class="main">Download</button><button type="button" id="aiGetClose">Not now</button></div>
+</dialog>
+<main id="classPage" hidden>
+  <div class="calHead"><h1>Classes</h1><button id="newClass">Add a class</button></div>
+  <div id="classCards"></div>
+</main>
+<main id="app" hidden>
+  <section id="cal" aria-label="Calendar">
+    <div class="calHead"><h1 id="month"></h1><button id="prev" aria-label="Previous month">&larr;</button><button id="today">Today</button><button id="next" aria-label="Next month">&rarr;</button></div>
+    <div id="grid"></div>
+    <div id="undated"></div>
+  </section>
+  <article id="view" aria-label="Selected assignment"></article>
+</main>
+  </div>
+</div>
+<dialog id="auth" aria-labelledby="authTitle">
+  <form id="authForm" novalidate>
+    <svg class="art authFox" aria-hidden="true"><use href="#peek"/></svg>
+    <h2 id="authTitle"></h2>
+    <label id="aNameRow">First name<input id="aName" type="text" autocomplete="given-name"></label>
+    <label>Email<input id="aEmail" type="email" autocomplete="email"></label>
+    <label>Password<input id="aPass" type="password"></label>
+    <p class="soft" id="authHelp"></p>
+    <p id="authMsg" class="late" aria-live="polite"></p>
+    <button class="main big" id="authGo"></button>
+    <p class="swap"><span id="authAsk"></span> <button type="button" id="authSwap"></button></p>
+    <button type="button" id="authClose">Cancel</button>
+  </form>
+</dialog>
+<dialog id="buy" aria-labelledby="buyTitle">
+  <h2 id="buyTitle"></h2>
+  <p id="buyText"></p>
+  <div class="actions"><button class="main" id="buyGo"></button><button id="buyClose">Not now</button></div>
+</dialog>
+<div id="tour" hidden><div id="tourSpot"></div><div id="tourCard" role="dialog" aria-labelledby="tourTitle"><p class="soft" id="tourCount"></p><h2 id="tourTitle"></h2><p id="tourText"></p><div class="actions"><button class="main" id="tourNext"></button><button id="tourBack">Back</button><button id="tourEnd">Skip</button></div></div></div>
+<script src="files.js"></script>
+<script src="read.js"></script>
+<script src="app.js"></script>
+<script src="ai.js"></script>
+<script src="add.js"></script>
+<script src="connect.js"></script>
+<script src="classes.js"></script>
+<script src="todo.js"></script>
+<script src="study.js"></script>
+<script src="cloud.js"></script>
+<script src="brain.js"></script>
+<script src="video.js"></script>
+<script src="picture.js"></script>
+<script src="know.js"></script>
+<script src="shell.js"></script>
+<script src="account.js"></script>
+<script src="home.js"></script>
+<script src="feeds.js"></script>
+</body></html>

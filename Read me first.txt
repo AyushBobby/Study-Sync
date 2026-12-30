@@ -1,0 +1,11 @@
+STUDY SYNC (test version, for Windows)
+
+1. Right-click the zip file and choose Extract All.
+2. Open the Study Sync folder and double-click "Start Study Sync".
+3. The website opens at http://localhost:5180. Keep the black window open while you use it.
+
+Use Google Chrome. If the page does not load at first, refresh it.
+The code is in the study-site folder.
+
+Claude AI is optional: put your own key in a file named claude-key.txt in this folder.
+Never share that file.

@@ -1,0 +1,9 @@
+# Never upload secrets
+claude-key.txt
+*key*.txt
+.env*
+
+# Not part of the project
+*.zip
+*.log
+.claude/settings.local.json
