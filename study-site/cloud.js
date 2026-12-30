@@ -1,5 +1,5 @@
 // Claude, reached through this site's own server. The key is never in the page.
-let cloud = false, AI_COST = 0;
+let cloud = false;
 const FAST = { model: 'claude-haiku-5-5', in: .1, out: .5 }, STRONG = { model: 'claude-sonnet-5-6', in: 2, out: 10 }; // prices per million tokens
 async function checkCloud() {
   try { cloud = (await (await fetch('ai-status', { cache: 'no-store' })).text()) === 'ready'; } catch { cloud = false; }
@@ -14,9 +14,9 @@ function cloudSchema(s) {
   if (x.items) x.items = cloudSchema(x.items); if (x.properties) x.properties = Object.fromEntries(Object.entries(x.properties).map(([k, v]) => [k, cloudSchema(v)])); return x;
 }
 const napFor = (ms, signal) => new Promise((ok, no) => { const t = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(t); no(signal.reason); }, { once: true }); });
-async function askCloud(prompt, { schema, onText, system, history = [], strong, max = 8000, signal, alive = () => {} }) {
+async function askCloud(prompt, { schema, onText, system, history = [], strong, effort = 'low', max = 8000, signal, alive = () => {}, bill = () => {} }) {
   const m = strong ? STRONG : FAST, past = history.filter(h => h.content); while (past[0] && past[0].role !== 'user') past.shift();
-  const body = { model: m.model, max_tokens: strong ? Math.max(max, 16000) : max, stream: true, system, messages: [...past.map(({ role, content }) => ({ role, content })), { role: 'user', content: prompt }], output_config: { effort: strong ? 'medium' : 'low', ...(schema ? { format: { type: 'json_schema', schema: S.obj({ v: cloudSchema(schema) }) } } : {}) }, ...(strong ? { fallbacks: 'default' } : {}) };
+  const body = { model: m.model, max_tokens: strong ? Math.max(max, 16000) : max, stream: true, system, messages: [...past.map(({ role, content }) => ({ role, content })), { role: 'user', content: prompt }], output_config: { effort: strong ? 'medium' : effort, ...(schema ? { format: { type: 'json_schema', schema: S.obj({ v: cloudSchema(schema) }) } } : {}) }, ...(strong ? { fallbacks: 'default' } : {}) };
   for (let go = 0; ; go++) {
     let r; try { r = await fetch('claude', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Study-Sync': '1', ...(strong ? { 'X-Fallback': '1' } : {}) }, body: JSON.stringify(body), signal }); } catch (e) { if (signal?.aborted) throw e; throw oops('Study Sync lost its connection. Check that it is still running, then try again.'); }
     alive();
@@ -30,7 +30,7 @@ async function askCloud(prompt, { schema, onText, system, history = [], strong, 
       const { done, value } = await rd.read(); if (done) break; alive(); buf += value; const rows = buf.split('\n'); buf = rows.pop();
       for (const l of rows) { if (!l.startsWith('data:')) continue; const e = JSON.parse(l.slice(5)); if (e.type === 'message_start') used = { ...e.message.usage }; else if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') { all += e.delta.text; onText?.(all); } else if (e.type === 'message_delta') { why = e.delta.stop_reason; Object.assign(used, e.usage); } else if (e.type === 'error') bad = true; }
     }
-    AI_COST = ((used.input_tokens || 0) * m.in * (m === FAST && used.input_tokens > 1e5 ? 5 : 1) + (used.output_tokens || 0) * m.out * (m === FAST && used.input_tokens > 1e5 ? 5 : 1)) / 1e6; spend(AI_COST);
+    const cost = ((used.input_tokens || 0) * m.in * (m === FAST && used.input_tokens > 1e5 ? 5 : 1) + (used.output_tokens || 0) * m.out * (m === FAST && used.input_tokens > 1e5 ? 5 : 1)) / 1e6; spend(cost); bill(cost);
     if (why === 'refusal') throw oops('Claude would not answer that one. Try asking it a different way.');
     if (bad || !why || why === 'schema_enforcement_failed') { if (go < 2) { onText?.(''); continue; } throw oops('The answer was cut off. Try again.'); }
     if (why === 'max_tokens' && schema) throw oops('That answer got too long. Pick a smaller part.');

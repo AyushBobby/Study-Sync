@@ -6,8 +6,6 @@ button,input{font:inherit;color:inherit;background:var(--bg);border:1px solid va
 button{cursor:pointer}button:hover{border-color:var(--main)}:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 .main{background:var(--main);border-color:var(--main);color:var(--on)}button:disabled{opacity:.6;cursor:default}
 h1{font-size:24px;margin:0}h2{font-size:15px;margin:0 0 8px}h3{font-size:16px;margin:24px 0 6px}.soft{color:var(--soft);font-size:14px}
-#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;padding:20px 28px;background:var(--tint);border-bottom:1px solid var(--line)}
-#menu input[type=text]{width:100%;margin-top:4px}#classes label{display:flex;gap:8px;align-items:center}
 #app{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);min-height:0}
 #cal{padding:24px 28px}.calHead{display:flex;gap:8px;align-items:center;margin-bottom:14px}.calHead h1{flex:1}
 #grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}

@@ -31,9 +31,11 @@ Keep the window with the text open while you use the website. Close it when you 
 Click **Look around first** on the homepage to try it with a sample class. You do not need an account.
 
 - **Home:** what to do next
-- **Calendar:** deadlines, study days and the to-do list
-- **Classes:** classes, files and progress
-- **Study:** homework help, flashcards, tests, summaries and videos
+- **Calendar:** due dates, study days and the to-do list. Click work to edit it, or drag it to another day
+- **Classes:** each class in the side menu has its own page
+- **Files:** open a PDF, highlight it and ask about it
+- **Study:** homework help, flashcards, tests, lessons and videos
+- **Settings:** dark mode, colors, lettering, reminders and more
 
 Anything you add stays in your own browser. Nobody else on the project can see it.
 

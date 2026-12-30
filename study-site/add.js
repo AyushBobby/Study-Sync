@@ -29,52 +29,59 @@ function readCalendar(text) {
   }).filter(Boolean);
 }
 
-// Add work in three steps: what it is, how to add it, then the details.
-let waiting = [], editing = null, addKind = '', reading = null, addRun = 0, shots = [], stream = null;
-const CHOICES = [['work', 'Assignment', 'Homework or a worksheet'], ['test', 'Test', 'Or an exam'], ['quiz', 'Quiz', 'A short test'], ['essay', 'Essay', 'Or a paper'], ['project', 'Project', 'Something bigger'], ['book', 'Book or chapter', 'Get it summarized or explained'], ['notes', 'Slides or notes', 'Get them summarized or explained']];
-const THEN = { work: ['homework', 'explain'], test: ['cards', 'summary', 'explain'], quiz: ['cards', 'summary', 'explain'], essay: ['essay', 'explain'], project: ['explain'], book: ['summary', 'explain', 'cards'], notes: ['summary', 'explain', 'cards'] };
-const THEN_NAME = { homework: 'Help me do it', explain: 'Explain it', cards: 'Make flashcards', summary: 'Summarize it', essay: 'Write a draft' };
-const stuffKind = k => k === 'book' || k === 'notes', PICS = 'Picture';
+// Add work on one screen: drop, paste or type it, and the name, class, type and date fill themselves in.
+let waiting = [], editing = null, reading = null, addRun = 0, shots = [], stream = null, then = '', fixed = new Set();
+const CHOICES = [['work', 'Assignment'], ['test', 'Test'], ['quiz', 'Quiz'], ['essay', 'Essay'], ['project', 'Project'], ['book', 'Book or chapter'], ['notes', 'Slides or notes']];
+const THEN = { work: ['homework', 'learn'], test: ['learn', 'cards'], quiz: ['learn', 'cards'], essay: ['essay', 'learn'], project: ['learn'], book: ['learn', 'cards'], notes: ['learn', 'cards'] };
+const THEN_NAME = { homework: 'Help me do it', learn: 'Learn it', cards: 'Make flashcards', essay: 'Write a draft' };
+const stuffKind = k => k === 'book' || k === 'notes', PICS = 'Picture', myClasses = () => Object.values(data.courses).filter(c => !['b', 'h'].includes(c.id));
 const isoDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-$('fKind').append(el('option', { value: '', textContent: 'Choose for me' }), ...CHOICES.map(([k, t]) => el('option', { value: k, textContent: t })));
-$('kindGrid').append(...CHOICES.map(([k, t, s]) => el('button', { type: 'button', onclick: () => { addKind = k; $('fKind').value = k; addStep(2); } }, el('strong', { textContent: t }), el('span', { className: 'soft', textContent: s }))));
+$('fKind').append(...CHOICES.map(([k, t]) => el('option', { value: k, textContent: t })));
 // A row of choices where one can be on.
 function picks(box, list, now, set) { box.replaceChildren(...list.map(([v, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { const v2 = b.getAttribute('aria-pressed') === 'true' ? '' : v; for (const x of box.children) x.setAttribute('aria-pressed', x === b && v2 !== ''); set(v2); } }); b.setAttribute('aria-pressed', v === now); return b; })); }
-let then = '';
 function camOff() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').srcObject = null; $('camBox').hidden = true; }
-function addStep(n) {
-  camOff(); for (const k of [1, 2, 3]) $('add' + k).hidden = k !== n;
-  $('addSave').hidden = n !== 3; $('addBack').hidden = n === 1 || !!editing; $('addBack').onclick = () => addStep(n === 3 && !addKind ? 1 : n - 1);
-  const name = CHOICES.find(c => c[0] === addKind)?.[1].toLowerCase();
-  $('addTitle').textContent = editing ? 'Edit work' : n === 1 ? 'What are you adding?' : n === 2 ? `Add your ${name}` : stuffKind(addKind) ? 'Where does it go?' : 'When is it due?';
-  if (n === 2) { shots = []; $('pasteBox').hidden = true; $('camDone').hidden = true; $('addMsg').textContent = ''; }
-  if (n === 3) addDetails();
+const quickText = () => $('fQuick').value.trim(), isLong = t => t.length > 140 || t.includes('\n');
+const hasText = () => waiting.some(f => f.text) || !!$('fText').value.trim() || isLong(quickText());
+function drawClassPick(fresh) {
+  const names = myClasses().map(c => c.name), now = $('fClass').value.trim(), known = names.find(n => n.toLowerCase() === now.toLowerCase());
+  $('fClassPick').replaceChildren(...(now ? [] : [el('option', { value: '', textContent: 'Which class?' })]), ...names.map(n => el('option', { value: n, textContent: n })), ...(now && !known ? [el('option', { value: now, textContent: `${now} (new)` })] : []), el('option', { value: '+', textContent: 'Another class...' }));
+  $('fClassPick').value = known || now; if (!fresh) $('fClass').hidden = true;
 }
-const hasText = () => waiting.some(f => f.text) || !!$('fText').value.trim();
 function addDetails() {
-  const k = $('fKind').value || 'work', names = Object.values(data.courses).filter(c => c.on && !['b', 'h'].includes(c.id)).map(c => [c.name, c.name]);
-  $('dueLabel').textContent = stuffKind(k) ? 'Finish reading by (optional)' : k === 'test' || k === 'quiz' ? 'Date' : 'Due date'; $('classPick').hidden = !names.length;
-  picks($('classPick'), names, $('fClass').value, v => { $('fClass').value = v; });
-  const can = !editing && (hasText() || !!reading); $('thenBox').hidden = !can; if (!can) then = '';
-  picks($('thenPick'), THEN[k].map(t => [t, THEN_NAME[t]]), then, v => { then = v; partRow(); }); if (!THEN[k].includes(then)) then = ''; partRow();
+  const k = $('fKind').value || 'work'; $('dueLabel').textContent = stuffKind(k) ? 'Finish by' : k === 'test' || k === 'quiz' ? 'On' : 'Due'; $('facts').classList.toggle('noDate', !$('fDue').value);
+  const can = !editing && (hasText() || !!reading); $('thenBox').hidden = !can; if (!can || !THEN[k].includes(then)) then = '';
+  picks($('thenPick'), THEN[k].map(t => [t, THEN_NAME[t]]), then, v => { then = v; partRow(); }); partRow();
 }
-const partRow = () => { $('partRow').hidden = !(['summary', 'explain', 'cards'].includes(then) && stuffKind($('fKind').value)); };
-$('fKind').onchange = () => { if (!editing) addKind = $('fKind').value; addDetails(); };
-$('fClass').oninput = () => { for (const b of $('classPick').children) b.setAttribute('aria-pressed', b.textContent === $('fClass').value); };
-function openAdd(i, kind = '') {
-  addRun++; waiting = []; reading = null; then = ''; addKind = kind; $('addForm').reset(); $('addFiles').replaceChildren(); $('addMsg').textContent = ''; $('foundBox').hidden = true; $('moreBox').open = false;
-  $('classNames').replaceChildren(...Object.values(data.courses).filter(c => !['b', 'h'].includes(c.id)).map(c => el('option', { value: c.name })));
-  editing = i?.title ? i : null; $('fKind').value = kind;
-  if (editing) { $('fKind').value = i.kind || ''; $('fMinutes').value = i.minutes || ''; $('fWeight').value = i.weight || ''; $('fImportance').value = i.importance || 0; $('fDifficulty').value = i.difficulty || 0; $('fTitle').value = i.title; $('fClass').value = data.courses[i.courseId].name; $('fText').value = i.text; if (i.dueAt) $('fDue').value = isoDay(i.dueAt); $('moreBox').open = true; }
-  addStep(editing ? 3 : kind ? 2 : 1); if (!$('add').open) $('add').showModal();
+const partRow = () => { $('partRow').hidden = !(['learn', 'cards'].includes(then) && stuffKind($('fKind').value)); };
+// Fills in everything the student has not changed by hand.
+function guessAll() {
+  if (editing) return; const q = quickText(), long = isLong(q), read = waiting.filter(f => f.text), any = !!q || waiting.length > 0;
+  $('add3').hidden = !any && !reading; if (!any) return;
+  const when = q && !long ? quickDate(q) : { at: null, rest: '' }, body = [long ? q : '', ...read.map(f => f.text)].filter(Boolean).join('\n'), first = waiting[0], put = (id, v) => { if (!fixed.has(id)) $(id).value = v; };
+  const typed = when.rest.replace(/^./, c => c.toUpperCase()); put('fTitle', typed || (long ? guessTitle(q) : guessTitle(first?.text || '', first?.name || '')));
+  const name = [q && !long ? q : '', $('fTitle').value, first?.name.replace(/[_-]+/g, ' ') || ''].join(' ');
+  put('fKind', guessKind(name, body, waiting)); const at = when.at || (stuffKind($('fKind').value) ? null : findDue(body)); put('fDue', at ? isoDay(at) : '');
+  if (!fixed.has('fClass')) { $('fClass').value = ((page === 'classes' && data.courses[atClass]) || guessClass(name, body, myClasses()) || (myClasses().length === 1 && myClasses()[0]) || { name: '' }).name; drawClassPick(); }
+  $('guessNote').textContent = fixed.size ? '' : 'Filled in for you. Tap anything to change it.'; addDetails();
 }
-// Fills in what it can from the text, without replacing anything already typed.
-function useText(text, name) {
-  if (!$('fTitle').value) { const first = text?.split('\n').map(s => s.trim()).find(s => /\p{L}{3}/u.test(s)) || ''; $('fTitle').value = name || first.slice(0, 70); }
-  const due = !$('fDue').value && text && !stuffKind(addKind) && findDue(text); if (due) $('fDue').value = isoDay(due);
+let guessWait; $('fQuick').oninput = () => { clearTimeout(guessWait); guessWait = setTimeout(guessAll, 150); };
+$('fQuick').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !isLong(quickText()) && !e.isComposing) { e.preventDefault(); $('addForm').requestSubmit(); } };
+$('fQuick').onpaste = e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); takeFiles(f); } };
+for (const id of ['fTitle', 'fDue']) $(id).oninput = () => { fixed.add(id); addDetails(); };
+$('fKind').onchange = () => { fixed.add('fKind'); addDetails(); };
+$('fClassPick').onchange = () => { const v = $('fClassPick').value; fixed.add('fClass'); $('fClass').hidden = v !== '+'; $('fClass').value = v === '+' ? '' : v; if (v === '+') $('fClass').focus(); };
+$('fClass').oninput = () => fixed.add('fClass');
+function openAdd(i) {
+  addRun++; waiting = []; reading = null; then = ''; shots = []; fixed = new Set(); camOff(); clearTimeout(guessWait); $('addForm').reset(); $('addFiles').replaceChildren(); $('addMsg').textContent = $('guessNote').textContent = ''; $('foundBox').hidden = $('camDone').hidden = true; $('camSnap').textContent = 'Take picture'; $('moreBox').open = false;
+  editing = i?.title ? i : null; $('fKind').value = 'work'; $('quick').hidden = !!editing; $('add3').hidden = !editing; $('addTitle').textContent = editing ? 'Edit' : page === 'classes' && data.courses[atClass] ? `Add to ${data.courses[atClass].name}` : 'Add';
+  if (editing) { $('fKind').value = kindOf(i); $('fMinutes').value = i.minutes || ''; $('fWeight').value = i.weight || ''; $('fImportance').value = i.importance || 0; $('fDifficulty').value = i.difficulty || 0; $('fTitle').value = i.title; $('fClass').value = data.courses[i.courseId].name; $('fText').value = i.text; if (i.dueAt) $('fDue').value = isoDay(i.dueAt); $('moreBox').open = true; }
+  drawClassPick(); addDetails(); if (!$('add').open) $('add').showModal(); (editing ? $('fTitle') : $('fQuick')).focus();
+}
+function fileChip(file, name, note) {
+  const li = el('li', {}, el('span', { textContent: name + (note ? `: ${note}` : '') })), x = btn('×', () => { waiting = waiting.filter(f => f !== file); li.remove(); if (file.fromPhoto) $('foundBox').hidden = true; if (!waiting.length && !quickText()) { fixed.clear(); $('fText').value = ''; } guessAll(); }); x.type = 'button'; x.setAttribute('aria-label', `Remove ${name}`); li.append(x); $('addFiles').append(li);
 }
 function takeFiles(list) {
-  if (!$('add').open) openAdd(); const run = addRun, live = () => run === addRun && $('add').open, tell = t => { if (live()) $('addMsg').textContent = t; };
+  if (!$('add').open) openAdd(); camOff(); const run = addRun, live = () => run === addRun && $('add').open, tell = t => { if (live()) $('addMsg').textContent = t; };
   const photos = list.filter(f => f instanceof HTMLCanvasElement || isPhoto(f)), files = list.filter(f => !photos.includes(f)), before = reading;
   const job = (async () => {
     await before; const jobs = [...files.map(f => ({ f, name: f.name })), ...(photos.length ? [{ photos, name: photos[0].name || PICS }] : [])];
@@ -82,14 +89,14 @@ function takeFiles(list) {
       if (!live()) return; tell(`Reading ${j.name}`);
       if (j.f && /\.ics$/i.test(j.f.name)) { await addCalendar(await j.f.text()); return; }
       const r = j.photos ? await readPhotos(j.photos, tell) : await readFile(j.f, tell); if (!live()) return;
-      const file = { id: newId(), name: j.name, ...r }; waiting.push(file);
-      $('addFiles').append(el('li', { textContent: j.name + (r.status === 'read' ? '' : `: ${NOTE[r.status] || 'saved, but its text could not be read.'}`) }));
-      if (r.fromPhoto) { $('foundBox').hidden = false; $('fFound').value = r.text; $('fFound').oninput = () => { file.text = $('fFound').value; }; }
-      useText(r.text, j.photos && !/^(?!img|image|photo|pxl|dsc|screenshot|\d).+\./i.test(j.name) ? '' : j.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+      const file = { id: newId(), name: j.name, ...r }; if (isPdf(j.f)) file.raw = j.f; waiting.push(file);
+      fileChip(file, j.name, r.status === 'read' ? '' : NOTE[r.status] || 'saved, but its text could not be read.');
+      if (r.fromPhoto) { $('foundBox').hidden = false; $('fFound').value = r.text; $('fFound').oninput = () => { file.text = $('fFound').value; guessAll(); }; }
+      guessAll();
     }
-    if (live()) tell($('fDue').value && !editing ? 'Check the date, then save.' : '');
-  })().catch(e => { console.warn(e); tell('That could not be read. You can still save it.'); }).finally(() => { if (reading === job) { reading = null; if (live() && !$('add3').hidden) addDetails(); } });
-  reading = job; addStep(3); return job;
+    tell('');
+  })().catch(e => { console.warn(e); tell('That could not be read. You can still save it.'); }).finally(() => { if (reading === job) { reading = null; if (live()) guessAll(); } });
+  reading = job; $('add3').hidden = false; addDetails(); return job;
 }
 async function addCalendar(text) {
   const found = readCalendar(text);
@@ -103,43 +110,39 @@ async function addCalendar(text) {
 }
 // The camera: a phone opens its own camera app, a computer shows the webcam here.
 $('wayPhoto').onclick = async () => {
-  $('pasteBox').hidden = true; if (matchMedia('(pointer:coarse)').matches || !navigator.mediaDevices?.getUserMedia) return $('fPhoto').click();
+  if (matchMedia('(pointer:coarse)').matches || !navigator.mediaDevices?.getUserMedia) return $('fPhoto').click();
   const run = addRun; $('addMsg').textContent = 'Starting the camera';
-  try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (run !== addRun || !$('add').open || $('add2').hidden) return s.getTracks().forEach(t => t.stop()); camOff(); stream = s; $('cam').srcObject = s; $('camBox').hidden = false; $('addMsg').textContent = 'Fill the picture with the page and hold still.'; }
-  catch { $('addMsg').textContent = 'The camera did not open. Allow it in Chrome, or choose Upload a file and pick a picture.'; }
+  try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (run !== addRun || !$('add').open) return s.getTracks().forEach(t => t.stop()); camOff(); stream = s; $('cam').srcObject = s; $('camBox').hidden = false; $('addMsg').textContent = 'Fill the picture with the page and hold still.'; }
+  catch { $('addMsg').textContent = 'The camera did not open. Allow it in Chrome, or click Upload and pick a picture.'; }
 };
 $('camSnap').onclick = () => {
   const v = $('cam'); if (!v.videoWidth) return; const c = el('canvas', { width: v.videoWidth, height: v.videoHeight }); c.getContext('2d').drawImage(v, 0, 0); shots.push(c);
   $('camDone').hidden = false; $('camDone').textContent = `Use ${shots.length} picture${shots.length > 1 ? 's' : ''}`; $('camSnap').textContent = 'Take another'; $('addMsg').textContent = 'Got it. Take the next page, or use what you have.';
 };
 $('camDone').onclick = () => { const s = shots; $('camSnap').textContent = 'Take picture'; takeFiles(s); };
-$('wayFile').onclick = () => $('fFiles').click(); $('wayType').onclick = () => { addStep(3); $('fTitle').focus(); };
-$('wayPaste').onclick = () => { camOff(); $('addMsg').textContent = ''; $('pasteBox').hidden = false; $('fPaste').focus(); };
-$('pasteGo').onclick = () => {
-  const t = $('fPaste').value.trim(); if (!t) { $('addMsg').textContent = 'Paste something first.'; return $('fPaste').focus(); }
-  waiting = waiting.filter(f => !f.pasted); if (stuffKind(addKind)) waiting.push({ id: newId(), name: 'Pasted text', status: 'read', text: t, pasted: true }); else $('fText').value = t;
-  useText(t); $('addMsg').textContent = $('fDue').value ? 'Check the date, then save.' : ''; addStep(3);
-};
+$('wayFile').onclick = () => $('fFiles').click();
 $('addForm').onsubmit = async e => {
-  e.preventDefault(); if ($('add3').hidden || $('addSave').disabled) return;
+  e.preventDefault(); if ($('addSave').disabled) return; clearTimeout(guessWait); guessAll();
   const run = addRun; if (reading) { $('addSave').disabled = true; try { await reading; } finally { $('addSave').disabled = false; } if (run !== addRun || !$('add').open) return; }
-  const title = $('fTitle').value.trim(); if (!title) { $('addMsg').textContent = 'Give it a name first.'; return $('fTitle').focus(); }
+  const title = $('fTitle').value.trim(); if (!title) { const none = $('add3').hidden; $('addMsg').textContent = none ? 'Drop a file or type what it is first.' : 'Give it a name first.'; return $(none ? 'fQuick' : 'fTitle').focus(); }
+  const long = !editing && isLong(quickText()) ? quickText() : ''; if (long && stuffKind($('fKind').value)) waiting.push({ id: newId(), name: 'Pasted text', status: 'read', text: long }); else if (long && !$('fText').value.trim()) $('fText').value = long;
   if (!editing) dropSample();
+  for (const f of waiting) if (f.raw) { await keepFile(f, f.raw); delete f.raw; }
   const id = editing?.id || newId(), d = $('fDue').value, next = then, part = $('fPart').value.trim(), cid = classId($('fClass').value); data.courses[cid].on = true;
   data.items[id] = { url: '', files: [], done: false, dueWas: null, ...editing, id, courseId: cid, kind: $('fKind').value, minutes: +$('fMinutes').value || 0, weight: +$('fWeight').value || 0, importance: +$('fImportance').value, difficulty: +$('fDifficulty').value, title, text: $('fText').value.trim(), dueAt: d ? +new Date(d + 'T23:59') : null, added: [...(editing?.added || []), ...waiting] };
-  if (page !== 'calendar' || !data.items[picked]) backTo = page; picked = id; if (d) shown = new Date(d + 'T12:00');
-  await save(); $('add').close(); say('Saved'); if (page !== 'todo') page = 'calendar'; draw(); if (next) runThen(id, next, part);
+  if (page !== 'calendar' || !data.items[picked]) backTo = page === 'reader' ? 'home' : page; picked = id; if (d) pickDay(d + 'T12:00');
+  await save(); $('add').close(); say('Saved'); const only = !editing && !next && isStuff(data.items[id]) && data.items[id].added.length === 1; if (only) { picked = null; if (page === 'reader') page = 'home'; openFile(data.items[id].added[0], data.items[id]); } else { if (page !== 'todo') page = 'calendar'; draw(); } if (next) runThen(id, next, part);
 };
 function runThen(id, t, part) {
-  if (t === 'explain') { picked = id; show('calendar'); const box = aiPanel(data.items[id]); return box.explain(part); }
-  openStudy(t, 'item:' + id); if (t !== 'homework') $('focus').value = part; if (t !== 'essay') return make();
+  openStudy(t, 'item:' + id); if (t !== 'homework') $('focus').value = part; if (t !== 'essay' && t !== 'learn') return make();
 }
 $('add').onclose = () => { camOff(); addRun++; };
 $('addBtn').onclick = () => openAdd();
 $('addCancel').onclick = () => $('add').close();
 for (const k of ['fFiles', 'fPhoto']) $(k).onchange = () => { const f = [...$(k).files]; $(k).value = ''; if (f.length) takeFiles(f); };
-addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); const d = document.querySelector('dialog[open]'); if (me && (!d || d === $('add')) && e.dataTransfer.files.length) takeFiles([...e.dataTransfer.files]); });
+addEventListener('dragover', e => { e.preventDefault(); $('add').classList.add('dropping'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('add').classList.remove('dropping'); });
+addEventListener('drop', e => { e.preventDefault(); $('add').classList.remove('dropping'); const d = document.querySelector('dialog[open]'); if (me && (!d || d === $('add')) && e.dataTransfer.files.length) takeFiles([...e.dataTransfer.files]); });
 
 // First visit: tap your classes.
 const SUBJECTS = ['English', 'Algebra', 'Geometry', 'Calculus', 'Statistics', 'Biology', 'Chemistry', 'Physics', 'World History', 'US History', 'Government', 'Economics', 'Psychology', 'Spanish', 'French', 'Computer Science', 'Art', 'Music'];

@@ -1,12 +1,15 @@
 // Reads PDFs and other files into plain text.
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
+// Fonts and letters that a PDF uses but does not carry inside it.
+const PDF_LOOK = { cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/', cMapPacked: true, standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/' };
+const pdfLib = async () => { const lib = await import(PDFJS + "pdf.min.mjs"); lib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs"; return lib; };
 async function pdfText(buf, say = () => {}) {
-  const lib = await import(PDFJS + 'pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+  const lib = await pdfLib();
   const doc = await lib.getDocument({ data: buf, isEvalSupported: false }).promise; let out = '';
   const total = Math.min(doc.numPages, 1500), pages = [];
   // Eight pages at a time, so a thousand pages do not take long.
   for (let n = 1; n <= total; n += 8) { pages.push(...await Promise.all(Array.from({ length: Math.min(8, total - n + 1) }, async (_, k) => { const pg = await doc.getPage(n + k), t = (await pg.getTextContent()).items.map(t => t.str + (t.hasEOL ? '\n' : '')).join(''); pg.cleanup(); return t; }))); if (total > 40) say(`Reading page ${Math.min(n + 7, total)} of ${total}`); }
-  out = pages.join('\n\f'); return out.trim();
+  out = pages.join('\n\f'); return /\S/.test(out) ? out.trimEnd() : ""; // an empty first page still counts, so page numbers stay right
 }
 async function readAny(buf, say) {
   try {
@@ -37,10 +40,10 @@ async function readPhotos(blobs, say = () => {}) {
       pages.push((await w.recognize(c)).data.text.trim());
     }
   } catch (e) { console.warn(e); return { status: e.message === 'reader' ? 'offline' : 'badphoto', photos }; } finally { ocrNote = () => {}; }
-  const text = pages.join('\n\f').trim(); return text.replace(/\s/g, '').length > 3 ? { status: 'read', text, photos, fromPhoto: true } : { status: 'blank', photos };
+  const text = pages.join("\n\f").trimEnd(); return text.replace(/\s/g, '').length > 3 ? { status: 'read', text, photos, fromPhoto: true } : { status: 'blank', photos };
 }
 async function readScan(buf, say) {
-  const doc = await (await import(PDFJS + 'pdf.min.mjs')).getDocument({ data: buf, isEvalSupported: false }).promise, pages = [];
+  const doc = await (await pdfLib()).getDocument({ data: buf, isEvalSupported: false }).promise, pages = [];
   for (let n = 1; n <= Math.min(doc.numPages, 20); n++) { const pg = await doc.getPage(n), v = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; pages.push(c); }
   const r = await readPhotos(pages, say); delete r.photos; return r;
 }

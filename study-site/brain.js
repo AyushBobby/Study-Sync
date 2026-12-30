@@ -144,18 +144,20 @@ const allFiles = () => items().flatMap(i => [...i.files, ...i.added].map(f => ({
 function findIn(text, q) { const at = text.toLowerCase().indexOf(q); if (at < 0) return null; const pages = text.slice(0, at).split('\f').length; return { page: text.includes('\f') ? pages : 0, bit: text.slice(Math.max(0, at - 60), at + q.length + 90).replace(/\s+/g, ' ').trim() }; }
 function drawLibrary() {
   const q = $('libFind').value.trim().toLowerCase(), all = allFiles(), hits = all.map(x => ({ ...x, hit: q ? findIn(x.f.text || '', q) : null })).filter(x => !q || x.hit || x.f.name.toLowerCase().includes(q));
-  $('libList').replaceChildren(...hits.map(({ f, i, hit }) => el('section', { className: 'dash' }, el('h2', { textContent: f.name }), p(`${data.courses[i.courseId].name}, ${i.title}${f.text ? `, ${(f.text.match(/\S+/g) || []).length.toLocaleString()} words` : ''}`, 'soft'), ...(hit ? [p(`${hit.page ? `Page ${hit.page}: ` : ''}"${hit.bit}"`)] : []), ...(f.text ? [] : [p(NOTE[f.status] || 'No text found in this file.', 'soft')]),
-    el('div', { className: 'actions' }, btn('Open', () => go(i)), ...(f.text ? [btn('Summarize', () => openStudy('summary', 'item:' + i.id)), btn('Flashcards', () => openStudy('cards', 'item:' + i.id)), btn('Teach me', () => openStudy('lesson', 'item:' + i.id))] : [])))), ...(hits.length ? [] : [p(all.length ? 'No file has that in it.' : 'No files yet. Add a worksheet, slides or a chapter.')]));
+  $('libList').replaceChildren(...hits.map(({ f, i, hit }) => el('section', { className: 'dash' }, fileRow(f, i, Object.assign([], { at: hit?.page, note: data.courses[i.courseId].name })), ...(hit ? [p(`${hit.page ? `Page ${hit.page}: ` : ''}"${hit.bit}"`)] : []))), ...(hits.length ? [] : [p(all.length ? 'No file has that in it.' : 'No files yet. Add a worksheet, slides or a chapter.')]));
 }
-$('libFind').oninput = drawLibrary; $('libAdd').onclick = () => openAdd(null, 'notes');
+$('libFind').oninput = drawLibrary;
 
 // Search everything: Ctrl+K.
+const FIND_SETTING = { look: 'look, dark mode, light mode, color, theme, font, lettering, spacing, compact, customize, appearance', home: 'home page, customize', account: 'account, name, sign out, log out, tour', classes: 'hide a class, edit class', calendars: 'calendars, canvas, google calendar', reminders: 'reminders, notifications', study: 'study minutes, priority', data: 'ai, claude, download my data, delete my data' };
 function drawFind() {
   const q = $('findBox').value.trim().toLowerCase(), hit = s => !q || s.toLowerCase().includes(q), res = [];
-  for (const [k, , b] of PAGES) { const t = PAGE_NAMES[k]; if (hit(t)) res.push([t, 'Page', () => { picked = null; atTools = true; show(k); }]); }
+  for (const [k, , b] of PAGES) { const t = PAGE_NAMES[k]; if (t && hit(t)) res.push([t, 'Page', () => { picked = atClass = null; atTools = true; show(k); }]); }
+  if (q) for (const [k, words] of Object.entries(FIND_SETTING)) if (words.split(', ').some(w => w.includes(q))) res.push([SECTIONS[k], 'Settings', () => openSettings(k)]);
+  for (const c of Object.values(data.courses)) if (c.on && hit(c.name)) res.unshift([c.name, 'Class', () => openClassPage(c)]);
   for (const [k, t] of Object.entries(TOOLS)) if (hit(t.name)) res.push([t.name, 'Study tool', () => openStudy(k, '')]);
   if (q) { for (const i of items()) if (hit(i.title) || hit(i.text || '')) res.unshift([i.title, data.courses[i.courseId].name, () => go(i)]);
-    for (const { f, i } of allFiles()) if (hit(f.name) || (q.length > 2 && hit(f.text || ''))) res.push([f.name, 'File', () => { show('library'); $('libFind').value = q; drawLibrary(); }]);
+    for (const { f, i } of allFiles()) if (hit(f.name) || (q.length > 2 && hit(f.text || ''))) res.push([f.name, 'File', () => openFile(f, i, findIn(f.text || '', q)?.page || 1)]);
     for (const r of data.saved || []) if (hit(r.name)) res.push([r.name, 'Saved ' + TOOLS[r.tool].name.toLowerCase(), () => { openStudy(r.tool, ''); showRec(r); }]); }
   $('findList').replaceChildren(...res.slice(0, 12).map(([t, s, f]) => { const b = btn('', () => { $('find').close(); f(); }); b.append(el('span', { textContent: t }), el('span', { className: 'soft', textContent: s })); return b; }), ...(res.length ? [] : [p('Nothing found.')]));
 }
@@ -174,19 +176,12 @@ function workDetails(i) {
 }
 const STEPS = { book: ['Read it', 'Summarize it', 'Make flashcards'], notes: ['Read them', 'Make flashcards'], work: ['Read the instructions', 'Do the questions', 'Check your answers', 'Turn it in'], quiz: ['Review your notes', 'Go through flashcards', 'Take a practice test'], test: ['List the topics', 'Take a skill check', 'Study your weak topics', 'Take a practice test', 'Review what you missed'], project: ['Read the rubric', 'Choose a topic', 'Research', 'Make a first version', 'Compare it to the rubric', 'Turn it in'], essay: ['Read the question', 'Choose a main point', 'Outline', 'Write a draft', 'Add sources', 'Revise and turn in'] };
 
-// Settings: daily study time and priority weights.
-function drawPrefs() {
-  $('perDay').value = perDay(); const w = data.weights || {};
-  $('weightBox').replaceChildren(...Object.entries(WEIGHTS).map(([k, [t, d]]) => { const v = el('span', { className: 'soft', textContent: w[k] ?? d }), x = el('input', { type: 'range', min: 0, max: 50, step: 5, value: w[k] ?? d, oninput: () => { (data.weights ||= {})[k] = +x.value; v.textContent = x.value; save(); } }); return el('label', { className: 'slide' }, t, x, v); }));
-  for (const c of document.querySelectorAll('#remindAt input')) c.checked = (data.remindAt || [24]).includes(+c.value);
-}
-$('perDay').onchange = () => { data.perDay = clamp(+$('perDay').value || 60, 10, 600); save(); drawPrefs(); }; $('weightReset').onclick = () => { delete data.weights; save(); drawPrefs(); };
 for (const c of document.querySelectorAll('#remindAt input')) c.onchange = () => { data.remindAt = [...document.querySelectorAll('#remindAt input:checked')].map(x => +x.value); save(); };
 $('exportBtn').onclick = () => { const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); el('a', { href: u, download: 'study-sync-data.json' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
 
 // To-do board and matrix.
 function todoGroups(list, view) {
-  const col = (t, l) => el('section', { className: 'dash' }, el('h2', { textContent: `${t} (${l.length})` }), ...l.map(i => { const r = row(i); if (view === 'board' && !i.done) r.append(btn(i.doing ? 'Not started' : 'Start', () => { i.doing = !i.doing; save(); draw(); })); return r; }));
+  const col = (t, l) => el('section', { className: 'dash' }, el('h2', { textContent: `${t} (${l.length})` }), ...l.map(i => taskRow(i, view === 'board' && !i.done ? btn(i.doing ? 'Not started' : 'Start', () => { i.doing = !i.doing; save(); draw(); }) : null)));
   if (view === 'board') return [col('Not started', list.filter(i => !i.done && !i.doing)), col('Doing', list.filter(i => !i.done && i.doing)), col('Done', list.filter(i => i.done))];
   const urgent = i => i.dueAt && i.dueAt < Date.now() + 3 * DAY, big = i => i.importance === 3 || i.weight >= 10 || ['test', 'project'].includes(kindOf(i)), l = list.filter(i => !i.done);
   return [col('Do now', l.filter(i => urgent(i) && big(i))), col('Schedule', l.filter(i => !urgent(i) && big(i))), col('Finish quickly', l.filter(i => urgent(i) && !big(i))), col('Later', l.filter(i => !urgent(i) && !big(i)))];

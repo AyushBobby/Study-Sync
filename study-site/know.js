@@ -44,7 +44,7 @@ function openStuck({ topic = '', courseId = '', item = null, again = false } = {
   stuckOn = { courseId, item, again }; $('stuckTopic').value = topic; $('stuckOut').textContent = ''; $('stuckNote').textContent = '';
   const ideas = item ? questions([item.text, filesText(item)].join('\n')).slice(0, 4) : [...new Set([...weakest().map(s => s.topic), ...wrongAnswers().map(x => x.q)])].slice(0, 4);
   $('stuckIdeas').replaceChildren(...(topic ? [] : ideas).map(t => btn(cut(t, 70), () => { $('stuckTopic').value = t; drawStuck(); })));
-  for (const [id, t] of [['stuckVideo', 'video'], ['stuckLesson', 'lesson']]) $(id).replaceChildren(TOOLS[t].name === 'Teach me' ? 'Teach me step by step' : 'Make me a video', ...(locked(t) ? [el('span', { className: 'tier', textContent: needs(t).name })] : []));
+  for (const [id, t] of [['stuckVideo', 'video'], ['stuckLesson', 'lesson']]) $(id).replaceChildren(t === 'lesson' ? 'Teach me step by step' : 'Make me a video', ...tierTag(t));
   drawStuck(); if (!$('stuck').open) $('stuck').showModal(); if (!topic) $('stuckTopic').focus();
 }
 const stuckTopic = () => cleanTopic($('stuckTopic').value) || $('stuckTopic').value.trim();
