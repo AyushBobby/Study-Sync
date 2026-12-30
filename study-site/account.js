@@ -3,7 +3,7 @@ const PLANS = {
   free: { name: 'Free', price: 0, uses: 25, parts: 4, tries: { video: 1, lesson: 1, test: 1 }, tools: ['homework', 'essay', 'summary', 'cards'], line: 'See what it can do', gets: ['Calendar, classes, files and reminders', 'Homework help and essay drafts', 'Summaries and flashcards', 'A taste every month: 1 video lesson, 1 step-by-step lesson and 1 practice test', '25 AI credits a month'] },
   plus: { name: 'Plus', price: 5, uses: 250, parts: 8, tries: { video: 3, grade: 2 }, tools: ['homework', 'essay', 'summary', 'cards', 'lesson', 'test', 'diagram', 'check'], line: 'Get ready for tests', gets: ['Everything in Free', 'Practice tests, lessons and diagrams any time', 'Skill checks that find weak topics', 'Stronger AI for hard homework questions', '3 video lessons and 2 graded essays a month', '250 AI credits a month'] },
   pro: { name: 'Pro', price: 10, uses: 800, parts: 20, tries: {}, tools: ['homework', 'essay', 'summary', 'cards', 'lesson', 'test', 'diagram', 'check', 'grade', 'video'], line: 'Aim for a better grade', gets: ['Everything in Plus', 'Video lessons any time, built around what you missed', "Grading any time with your teacher's rubric", 'Reads much longer files at once', '800 AI credits a month, over 3 times as many as Plus'] } };
-// One credit covers up to this much Claude cost in dollars. Bigger jobs use more, so a plan can never cost more to run than it earns.
+// One credit covers up to this much Claude cost in dollars. Bigger jobs use more, but prices and actual costs still need measuring.
 const ANSWER_COST = .005, STRONG_USES = 5, TOOL_USES = { video: 5, grade: 3 }, usesOf = t => TOOL_USES[t] || 1;
 const creditWord = n => `${n} credit${n === 1 ? '' : 's'}`, CREDIT_HELP = 'Most things use 1 credit. A grade uses 3, and a video or the stronger AI uses 5. Very long books and big jobs can use more.';
 const kv = { get: k => store('readonly', s => s.get(k)), put: (k, v) => store('readwrite', s => s.put(v, k)), del: k => store('readwrite', s => s.delete(k)) };
@@ -79,7 +79,7 @@ $('authForm').onsubmit = async e => {
     await kv.put('session', id); $('authForm').reset(); location.hash = ''; location.reload();
   } finally { $('authGo').disabled = false; }
 };
-$('lookAround').onclick = async () => { me = GUEST(); await kv.put('guest', me); await kv.put('session', 'guest'); const old = await kv.get('data'); if (!old || !Object.keys(old.courses).length) { if (old) data = old; await $('demo').onclick(); } location.reload(); };
+$('lookAround').onclick = async () => { me = await kv.get('guest') || GUEST(); await kv.put('guest', me); await kv.put('session', 'guest'); const old = await kv.get('data'); if (!old || !Object.keys(old.courses).length) { if (old) data = old; await $('demo').onclick(); } location.reload(); };
 $('signOut').onclick = async () => { await kv.del('session'); location.reload(); };
 $('acctDelete').onclick = async () => {
   if (me.id === 'guest') return openAuth('up');
@@ -105,7 +105,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tour').hidden) 
 async function boot() {
   const id = await kv.get('session'); me = id === 'guest' ? await kv.get('guest') || GUEST() : id ? (await kv.get('accounts') || {})[id] : null;
   $('home').hidden = !!me; $('shell').hidden = !me;
-  applyLook(); if (!me) { drawPlans($('pricing').querySelector('.plans')); document.querySelector('.creditHelp').textContent = CREDIT_HELP; startHome(); return; }
+  applyLook(); if (!me) {
+    if (await kv.get('guest')) $('lookAround').textContent = 'Resume guest workspace';
+    drawPlans($('pricing').querySelector('.plans')); document.querySelector('.creditHelp').textContent = CREDIT_HELP; startHome(); return; }
   data = { ...EMPTY(), ...await kv.get(dataKey()) }; if (data.items.s1 && !data.sampled) { sampleHistory(); await save(); } drawMe(); pickTool(tool); draw(); drawFeeds(); refreshFeeds(); remind();
   const first = !Object.keys(data.courses).length;
   if (me.wants) { const w = me.wants; me.wants = null; await saveMe(); show('plan'); $('buy').onclose = () => { $('buy').onclose = null; if (first) openWelcome(); else if (!me.toured) tourStep(0); }; choosePlan(w); } else if (first) openWelcome(); else if (!me.toured) tourStep(0);

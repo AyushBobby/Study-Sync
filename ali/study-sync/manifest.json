@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Study Sync Connector (test version)",
+  "version": "0.2.0",
+  "description": "Sends your own Google Classroom assignments and class files to your Study Sync page. Read-only.",
+  "permissions": ["storage", "unlimitedStorage", "scripting"],
+  "host_permissions": [
+    "https://classroom.google.com/*",
+    "https://docs.google.com/*",
+    "https://drive.google.com/*",
+    "https://*.googleusercontent.com/*",
+    "http://localhost:5180/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open Study Sync" },
+  "content_scripts": [
+    { "matches": ["https://classroom.google.com/*"], "js": ["watch.js"], "run_at": "document_idle" },
+    { "matches": ["http://localhost:5180/*"], "js": ["site.js"], "run_at": "document_idle" }
+  ]
+}

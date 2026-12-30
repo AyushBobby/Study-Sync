@@ -130,18 +130,25 @@ function gradeMath(rows, goal) {
 }
 function drawGrades() {
   const cs = Object.values(data.courses).filter(c => c.on), sel = $('gradeClass'), was = sel.value; sel.replaceChildren(...cs.map(c => el('option', { value: c.id, textContent: c.name }))); if (cs.some(c => c.id === was)) sel.value = was;
-  const c = data.courses[sel.value], box = $('gradeRowsBox'); if (!c) { box.replaceChildren(p('Add a class first.')); $('gradeOut').textContent = ''; return; }
+  const c = data.courses[sel.value], box = $('gradeRowsBox'); if (!c) { previewGrades(null); box.replaceChildren(p('Add a class first.')); $('gradeOut').textContent = ''; return; }
   c.grades ||= []; $('gradeGoal').value = c.goal ?? 90;
-  const total = () => { const g = gradeMath(c.grades, +(c.goal ?? 90)); $('gradeOut').textContent = g.w > 100 ? `Your weights add up to ${g.w}%. They should be 100% or less.` : g.now == null ? 'Add a grade and how much it counts.' : `You have ${g.now.toFixed(1)}% now.${g.need == null ? '' : g.need > 100 ? ` You would need ${g.need.toFixed(1)}% on the rest, so ${c.goal ?? 90}% is out of reach without extra credit.` : g.need <= 0 ? ` You will finish with at least ${c.goal ?? 90}% no matter what.` : ` You need ${g.need.toFixed(1)}% on the remaining ${100 - g.w}% to finish with ${c.goal ?? 90}%.`}`; };
+  const total = () => { const g = gradeMath(c.grades, +(c.goal ?? 90)); const invalid = c.grades.some(x => x.weight < 0 || x.weight > 100 || x.score < 0);
+    const weight = c.grades.reduce((v,x)=>v+Number(x.weight || 0),0);
+    const issue = invalid ? 'Enter nonnegative scores and weights between 0 and 100.' :
+      weight > 100.000001 ? 'All weights together must be at most 100%.' :
+      !$('gradeGoal').validity.valid || !$('gradeGoal').value ? 'Choose a target from 0 to 110.' : '';
+    previewGrades(issue ? null : g);
+    if (issue) { $('gradeOut').textContent = issue; return; }
+    $('gradeOut').textContent = g.w > 100 ? `Your weights add up to ${g.w}%. They should be 100% or less.` : g.now == null ? 'Add a grade and how much it counts.' : `You have ${g.now.toFixed(1)}% now.${g.need == null ? '' : g.need > 100 ? ` You would need ${g.need.toFixed(1)}% on the rest, so ${c.goal ?? 90}% is out of reach without extra credit.` : g.need <= 0 ? ` You will finish with at least ${c.goal ?? 90}% no matter what.` : ` You need ${g.need.toFixed(1)}% on the remaining ${100 - g.w}% to finish with ${c.goal ?? 90}%.`}`; };
   box.replaceChildren(...c.grades.map((g, n) => { const f = (k, type, label) => { const x = el('input', { type, value: g[k] ?? '', min: 0, step: 'any', oninput: () => { g[k] = type === 'number' ? (x.value === '' ? null : +x.value) : x.value; save(); total(); } }); return el('label', {}, label, x); }; return el('div', { className: 'fields' }, f('name', 'text', 'What'), f('weight', 'number', 'Counts for %'), f('score', 'number', 'Your score %'), btn('Remove', () => { c.grades.splice(n, 1); save(); drawGrades(); })); }));
   total();
 }
 $('gradeClass').onchange = drawGrades; $('gradeAdd').onclick = () => { const c = data.courses[$('gradeClass').value]; if (!c) return openClass(); c.grades.push({ name: '', weight: null, score: null }); save(); drawGrades(); };
-$('gradeGoal').oninput = () => { const c = data.courses[$('gradeClass').value]; if (c) { c.goal = +$('gradeGoal').value || 0; save(); const v = $('gradeGoal').value; drawGrades(); $('gradeGoal').value = v; } };
+$('gradeGoal').oninput = () => { const c = data.courses[$('gradeClass').value]; if (c) { if (!$('gradeGoal').validity.valid || !$('gradeGoal').value) { $('gradeOut').textContent='Choose a target from 0 to 110.'; previewGrades(null); return; } c.goal = +$('gradeGoal').value; save(); const v = $('gradeGoal').value; drawGrades(); $('gradeGoal').value = v; } };
 
 // Library: every file in one place, searchable, with page numbers when the file has them.
 const allFiles = () => items().flatMap(i => [...i.files, ...i.added].map(f => ({ f, i })));
-function findIn(text, q) { const at = text.toLowerCase().indexOf(q); if (at < 0) return null; const pages = text.slice(0, at).split('\f').length; return { page: text.includes('\f') ? pages : 0, bit: text.slice(Math.max(0, at - 60), at + q.length + 90).replace(/\s+/g, ' ').trim() }; }
+function findIn(text, q) { const at = text.toLowerCase().indexOf(q.toLowerCase()); if (at < 0) return null; const pages = text.slice(0, at).split('\f').length; return { page: text.includes('\f') ? pages : 0, bit: text.slice(Math.max(0, at - 60), at + q.length + 90).replace(/\s+/g, ' ').trim() }; }
 function drawLibrary() {
   const q = $('libFind').value.trim().toLowerCase(), all = allFiles(), hits = all.map(x => ({ ...x, hit: q ? findIn(x.f.text || '', q) : null })).filter(x => !q || x.hit || x.f.name.toLowerCase().includes(q));
   $('libList').replaceChildren(...hits.map(({ f, i, hit }) => el('section', { className: 'dash' }, fileRow(f, i, Object.assign([], { at: hit?.page, note: data.courses[i.courseId].name })), ...(hit ? [p(`${hit.page ? `Page ${hit.page}: ` : ''}"${hit.bit}"`)] : []))), ...(hits.length ? [] : [p(all.length ? 'No file has that in it.' : 'No files yet. Add a worksheet, slides or a chapter.')]));
@@ -158,7 +165,7 @@ function drawFind() {
   for (const [k, t] of Object.entries(TOOLS)) if (hit(t.name)) res.push([t.name, 'Study tool', () => openStudy(k, '')]);
   if (q) { for (const i of items()) if (hit(i.title) || hit(i.text || '')) res.unshift([i.title, data.courses[i.courseId].name, () => go(i)]);
     for (const { f, i } of allFiles()) if (hit(f.name) || (q.length > 2 && hit(f.text || ''))) res.push([f.name, 'File', () => openFile(f, i, findIn(f.text || '', q)?.page || 1)]);
-    for (const r of data.saved || []) if (hit(r.name)) res.push([r.name, 'Saved ' + TOOLS[r.tool].name.toLowerCase(), () => { openStudy(r.tool, ''); showRec(r); }]); }
+    for (const r of data.saved || []) if (hit(r.name) || (r.tool === 'cards' && r.data.cards.some(c=>hit(c.front) || hit(c.back)))) res.push([r.name, 'Saved ' + TOOLS[r.tool].name.toLowerCase(), () => { openStudy(r.tool, ''); showRec(r); }]); }
   $('findList').replaceChildren(...res.slice(0, 12).map(([t, s, f]) => { const b = btn('', () => { $('find').close(); f(); }); b.append(el('span', { textContent: t }), el('span', { className: 'soft', textContent: s })); return b; }), ...(res.length ? [] : [p('Nothing found.')]));
 }
 const openFind = () => { if (!me || document.querySelector('dialog[open]')) return; $('findBox').value = ''; drawFind(); $('find').showModal(); $('findBox').focus(); };
@@ -190,7 +197,12 @@ function todoGroups(list, view) {
 function sampleHistory() {
   const T = (topic, ...ok) => [`b|${topic.toLowerCase()}`, { courseId: 'b', topic, tries: ok.map(o => ({ ok: o, at: Date.now(), share: 1 })) }], q = (question, choices, answer, why, topic) => ({ question, choices, answer, why, topic });
   data.sampled = true; data.skills = { ...data.skills, ...Object.fromEntries([T('Photosynthesis', 0, 1, 0), T('Cell membrane', 1, 1, 1)]) };
-  data.saved = [{ id: newId(), tool: 'test', sample: true, name: 'Sample test: Cells', at: Date.now(), courseId: 'b', data: { scored: true, mine: [0, 1, 0], text: 'Chloroplasts capture sunlight and make sugar through photosynthesis.', topic: 'Cells', qs: [
+  data.saved = [{id:newId(),tool:'cards',sample:true,courseId:'b',itemId:'s1',name:'Cells and energy',at:Date.now(),data:{cards:[
+    ['Which organelle holds most of a plant cell’s DNA?', 'Nucleus'],
+    ['Where does photosynthesis take place in plant cells?', 'Chloroplast'],
+    ['Which structure controls what enters and leaves a cell?', 'Cell membrane'],
+    ['Where does most aerobic ATP production occur in a muscle cell?', 'Mitochondrion']
+  ].map(([front,back])=>({front,back,next:0}))}}, { id: newId(), tool: 'test', sample: true, name: 'Sample test: Cells', at: Date.now(), courseId: 'b', data: { scored: true, mine: [0, 1, 0], text: 'Chloroplasts capture sunlight and make sugar through photosynthesis.', topic: 'Cells', qs: [
     q('What does the cell membrane control?', ['What enters and leaves the cell', 'The cell instructions', 'The color of the cell', 'How old the cell is'], 0, 'The membrane controls what passes in and out.', 'Cell membrane'), q('Which part stores DNA?', ['Vacuole', 'Nucleus', 'Cell wall', 'Ribosome'], 1, 'The nucleus stores the genetic instructions.', 'Organelles'),
     q('In photosynthesis, where does the oxygen come from?', ['Carbon dioxide', 'Water', 'Sugar', 'Soil'], 0 + 1, 'Water is split apart and its oxygen is released.', 'Photosynthesis')] } }, ...(data.saved || []).filter(r => !r.sample)];
 }

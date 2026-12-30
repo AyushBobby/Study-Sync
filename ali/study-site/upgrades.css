@@ -1,0 +1,55 @@
+#dashPage .spotlight{display:grid;grid-template-columns:minmax(0,1fr) 23%;align-items:center;gap:20px;padding:26px 32px}
+.spotlight .blockLabel{font:600 12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}
+#dashPage .spotlight h2{font-size:clamp(30px,3.2vw,46px);margin:8px 0}
+.spotlight .quiet{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.blockFox{width:100%;max-width:200px;justify-self:center}
+.blockReason{font-size:14px;opacity:.86}
+#blockStrip{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:8;padding:10px 18px;background:var(--accent);margin-top:8px}
+#blockStrip progress{position:absolute;inset:auto 0 0;width:100%;height:4px;accent-color:var(--ink)}
+#blockClock{font-variant-numeric:tabular-nums}
+#blockStrip .blockLink{background:none;flex:1;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:none;text-decoration:underline}
+#blockModal{width:min(480px,94vw);max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+#blockModal label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0}
+#blockModal input{width:100px}
+.planRows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-block-start:1px solid var(--line);padding:12px 0}
+.planRows p{margin:0}
+#dashPage .weekStrip button:hover{background:var(--tint);border-radius:14px}
+#dashPage .dashGrid .workRow:hover{background:var(--tint)}
+#dashPage .dashGrid .workRow{border-radius:8px;padding-inline:6px}
+#dashPage .dashAsk{margin-block:16px 10px}
+#dashPage .weekStrip{margin-block:18px}
+#dashPage .dashTop{margin-top:6px}
+#dashPage .dashTop h1{overflow-wrap:anywhere}
+#dashPage .actions{flex-wrap:wrap}
+#dashPage .actions button,#blockModal button{min-height:44px}
+#gradePreview,.quickDeck{padding:16px 18px;border-radius:16px;background:var(--tint);margin-top:16px}
+#gradePreview input{width:100%;accent-color:var(--ink)}
+.quickDeck textarea{display:block;width:100%;margin-block:10px}
+.quickDeck summary{cursor:pointer;font-weight:600}
+@media(max-width:650px){
+ #dashPage .spotlight{position:relative;display:block;padding:18px}
+ #dashPage .spotlight h2{padding-right:68px;font-size:28px}
+ .blockFox{position:absolute;right:12px;top:32px;width:68px}
+ #dashPage .spotlight .actions{gap:6px}
+ #dashPage .spotlight button,#blockStrip button{padding:8px 12px}
+ #blockStrip{padding:8px;gap:4px;flex-wrap:wrap}
+ #blockStrip .blockLink{min-width:48px}
+ #dashPage .dashTop h1{font-size:30px}
+ #blockModal{padding:20px}
+ .itemHead{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:430px){
+ #side{padding-inline:9px;gap:4px}
+ #side .brand{font-size:16px;gap:6px;padding-inline:0}
+ #side .brand .logo{width:30px;height:30px}
+ #side #navPlan{padding-inline:9px;font-size:14px}
+ #sideFoot{gap:4px}
+ #side .sideLast{gap:4px}
+ #dashPage .picks button{font-size:14px;padding:8px 10px}
+}
+@media(max-width:355px){#side .brand .logo{display:none}}
+.recallLine{display:block;width:100%;margin:12px 0}
+#blockStrip progress{border:0;background:var(--tint)}
+#blockStrip progress::-webkit-progress-bar{background:var(--tint)}
+#blockStrip progress::-webkit-progress-value{background:var(--ink)}

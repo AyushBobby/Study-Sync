@@ -9,8 +9,11 @@
 <script>try { Object.assign(document.documentElement.dataset, JSON.parse(localStorage.look || "{}")); } catch {}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="upgrades.css">
+<link rel="stylesheet" href="review.css">
 </head>
 <body>
+<div id="writeError" role="alert" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="foxface" viewBox="0 0 200 150"><path class="f" d="M30 64L44 10 80 36c13-4 27-4 40 0l36-26 14 54c2 30-40 68-70 76-30-8-72-46-70-76z"/><path class="w" d="M31 74c24-2 46 10 57 32 5 9 19 9 24 0 11-22 33-34 57-32-6 28-41 58-69 66-28-8-63-38-69-66z"/><path class="k" d="M44 10l-6 22 21-11zM156 10l6 22-21-11z"/><ellipse class="k" cx="100" cy="122" rx="8" ry="6"/></symbol>
   <symbol id="logo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#c8f0d8"/><g transform="translate(20 42) scale(.8)" class="art"><use href="#foxface" width="200" height="150"/><circle class="k" cx="72" cy="70" r="7"/><circle class="k" cx="128" cy="70" r="7"/></g></symbol>
@@ -26,8 +29,8 @@
   <main>
     <section class="hero">
       <h1>Know what's due. <em>Understand it</em> before the test.</h1>
-      <p>The study app that already knows your classes, your deadlines and what you got wrong last time.</p>
-      <div class="actions"><button class="main big" data-auth="up">Start free</button><button class="big" id="lookAround">Look around first</button></div>
+      <p>Plan your time, work through a tough assignment and turn your notes into a practice test.</p>
+      <div class="actions"><button class="main big" data-auth="up">Start free</button><button class="big" id="lookAround">Try a sample class</button></div>
       <svg class="art scenery" viewBox="0 0 1160 330" role="img" aria-label="A fox asleep on a stack of books beside a lamp, a plant and a mug">
         <g><ellipse class="k" cx="150" cy="316" rx="80" ry="8"/><path d="M150 236C148 190 150 160 152 120M150 210C120 200 100 176 98 142c32 4 52 28 52 68zM151 178c4-34 24-54 56-58 0 36-20 58-56 58zM152 128c-18-20-18-48 0-72 18 24 18 52 0 72z" fill="#c8f0d8"/><path class="w" d="M106 236h90l-12 78h-66z"/><path d="M110 256h82"/></g>
         <g transform="translate(272 214)"><ellipse class="k" cx="44" cy="102" rx="58" ry="7"/><path class="w" d="M8 26h66v58c0 10-8 18-18 18H26c-10 0-18-8-18-18z"/><path d="M74 42c30-8 30 40 0 34M28 10c-8-10 8-14 0-26M50 10c-8-10 8-14 0-26"/></g>
@@ -76,10 +79,10 @@
       <div>
         <details><summary>Why not just use ChatGPT?</summary><p>ChatGPT is great for quick questions. Study Sync is built around your classes. Your files, deadlines, quizzes and past mistakes are in one place, so each lesson, test and study plan uses all of them without you setting it up every time.</p></details>
         <details><summary>Will it write my essay?</summary><p>Yes. Give it the question and it writes a full draft at the length you pick. You can add your own ideas, edit it, or ask for changes. Check the facts, add your sources, and follow your class's rules on using AI.</p></details>
-        <details><summary>Will it do my homework?</summary><p>Yes. It answers every question on a worksheet and shows the steps, so you can see how each one works. You can also ask for just a hint, or have it check your own answer.</p></details>
+        <details><summary>Will it do my homework?</summary><p>With AI available, you can work through a worksheet and see the steps. Check that every question was read correctly. You can also ask for just a hint, or have it check your own answer.</p></details>
         <details><summary>What is a video lesson?</summary><p>A lesson that plays like a video. It has animated scenes, a voice that explains each part, and a short quiz. It plays inside Study Sync and is made from your files or any topic.</p></details>
         <details><summary>Can the AI be wrong?</summary><p>Yes. Check important answers against your class materials, and treat grades from the grader as practice.</p></details>
-        <details><summary>Where is my work kept?</summary><p>In this test version, everything stays in the browser you use. It does not show up on your other devices yet.</p></details>
+        <details><summary>Where is my work kept?</summary><p>Saved work stays in this browser profile. It does not sync across devices. If you enable Claude, the prompt and relevant material are sent to the AI provider.</p></details>
         <details><summary>What files can it read?</summary><p>PDFs, Word documents, PowerPoint slides, text files, photos and scans. Messy handwriting can be misread, so check the text it finds.</p></details>
       </div>
     </section>
@@ -104,12 +107,18 @@
   </aside>
   <div id="content">
     <div id="bar"><div id="tabs" role="group" aria-label="Views" hidden></div><p id="status" aria-live="polite"></p><button id="findBtn">Search</button><button id="aiStop" hidden>Stop AI</button><button id="syncBtn">Sync now</button><button id="askBtn">Ask</button><button id="addBtn" class="main">Add</button></div>
+    <section id="blockStrip" aria-label="Focus session" hidden></section>
+    <dialog id="blockModal" aria-label="Study session"></dialog>
+    <div id="portableHint" hidden>Portable edition · Keep this file in the same location and browser. Cloud AI and calendar feeds need the desktop launcher.</div>
     <main id="dashPage" class="page" hidden></main>
     <main id="progressPage" class="page" hidden>
       <h1>Progress</h1><p id="skillInfo" class="soft"></p><div id="skillGroups"></div>
       <section class="dash"><h2>Grade calculator</h2>
-        <div class="fields"><label>Class<select id="gradeClass"></select></label><label>Grade you want %<input id="gradeGoal" type="number" min="0" max="110"></label></div>
+        <div class="fields"><label>Class<select id="gradeClass"></select></label><label>Grade you want %<input id="gradeGoal" type="number" step="any" min="0" max="110"></label></div>
         <div id="gradeRowsBox"></div><div class="actions"><button id="gradeAdd" type="button">Add a grade</button></div><p id="gradeOut" class="gradeOut" aria-live="polite"></p>
+        <div id="gradePreview" hidden><label for="trialScore"><b>What if?</b> Try a score without changing your grades.</label>
+          <input type="range" id="trialScore" min="0" max="110" step="0.5" value="90">
+          <output id="trialSummary" for="trialScore"></output></div>
       </section>
     </main>
     <main id="libraryPage" class="page" hidden><div class="calHead"><h1>Files</h1></div><label class="libFind">Search inside your files<input id="libFind" type="text" autocomplete="off"></label><div id="libList"></div></main>
@@ -141,7 +150,8 @@
     </section>
     <section id="set-data"><h2>AI and your data</h2>
       <p id="aiWhich"></p><p id="aiSpend" class="soft"></p>
-      <div class="setRow"><span><b>Download my data</b><small>Classes and files are saved in this browser only.</small></span><button type="button" id="exportBtn">Download</button></div>
+      <div class="setRow"><span><b>Export upcoming deadlines</b><small>One-time .ics file for your calendar. Includes open tasks from visible classes. Changes won’t sync.</small></span><button type="button" id="calendarCopy">Export</button></div>
+      <div class="setRow"><span><b>Download my data</b><small>Local data as JSON. Original PDF files are stored separately and are not included.</small></span><button type="button" id="exportBtn">Download</button></div>
       <div class="setRow"><span><b>Delete my data</b><small>Removes every class, file and saved study tool.</small></span><button type="button" id="wipe" class="danger">Delete</button></div>
     </section>
   </div>
@@ -265,6 +275,11 @@
       <div id="vidRow"><label>Length<select id="vidLength"><option value="4" selected>Quick, about 2 minutes</option><option value="6">Full, about 3 minutes</option><option value="9">In depth, about 4 minutes</option></select></label></div>
       <div id="picRow"><label>Kind<select id="picKind"><option value="auto">Choose for me</option><option value="steps">Steps</option><option value="cycle">Cycle</option><option value="web">Idea web</option><option value="timeline">Timeline</option><option value="compare">Compare two things</option></select></label></div>
       <div id="gradeRows"><label>Teacher's rubric<textarea id="rubric" rows="6"></textarea></label><label>Or open a rubric file<input id="rubricFile" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md"></label><label>Your work<textarea id="myWork" rows="8"></textarea></label><label>Or open your file<input id="workFile" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.csv,.md"></label></div>
+      <details id="bulkDeck" class="quickDeck" hidden><summary>Paste your own flashcards · no credits</summary>
+        <label for="deckLines">One pair per line. Separate the sides with a colon or tab.</label>
+        <textarea id="deckLines" rows="5" placeholder="Mitosis: Cell division&#10;ATP: Adenosine triphosphate"></textarea>
+        <button type="button" id="pasteDeck">Save and practice</button><p id="deckNote" role="status"></p>
+      </details>
       <div class="actions"><button id="make" class="main"></button><button type="button" id="blankDeck">Make my own</button></div>
       <p id="makeCost" class="soft"></p>
       <p id="studyNote" class="soft" aria-live="polite"></p>
@@ -371,6 +386,8 @@
 <script src="look.js"></script>
 <script src="calendar.js"></script>
 <script src="reader.js"></script>
+<script src="sessions.js"></script>
+<script src="review.js"></script>
 <script src="account.js"></script>
 <script src="home.js"></script>
 <script src="feeds.js"></script>

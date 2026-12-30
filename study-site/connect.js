@@ -1,6 +1,6 @@
 // Talks to the Study Sync add-on, which reads Google Classroom in the background.
 let addon = null, fromAddon = {}, askedOnLoad = false, wantConnect = false;
-const tell = (type, user) => postMessage({ to: 'study-sync-addon', type, user }, location.origin);
+const tell = (type, user) => location.protocol !== 'file:' && postMessage({ to: 'study-sync-addon', type, user }, location.origin);
 const pdfCache = new Map();
 async function readPdf(f) {
   if (!pdfCache.has(f.id) || pdfCache.get(f.id).size !== f.pdf.length) {
@@ -26,7 +26,7 @@ async function takeClassroom({ courses, items }) {
 }
 let chain = Promise.resolve();
 addEventListener('message', e => {
-  if (e.source !== window || e.origin !== location.origin || e.data?.from !== 'study-sync-addon') return;
+  if (location.protocol === 'file:' || e.source !== window || e.origin !== location.origin || e.data?.from !== 'study-sync-addon') return;
   const { from, ...m } = e.data; addon = true; fromAddon = { ...fromAddon, ...m };
   if ($('get').open) { $('get').close(); }
   if (wantConnect) { wantConnect = false; connect(); }

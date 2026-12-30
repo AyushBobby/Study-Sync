@@ -177,23 +177,28 @@ const SHOW = {
     step(); return [box];
   },
   cards(r) {
-    const cards = r.data.cards, box = el('div'), list = el('details', {}); let extra = false;
-    const next = () => cards.filter(c => extra ? !c.seen : c.next <= Date.now()).sort((a, b) => a.next - b.next)[0];
+    const cards = r.data.cards, box = el('div'), list = el('details', {}); let extra = false; const seen = new Set();
+    const next = () => cards.filter(c => extra ? !seen.has(c) : c.next <= Date.now()).sort((a, b) => a.next - b.next)[0];
     const turn = () => {
       const c = next(), left = cards.filter(c => c.next <= Date.now()).length;
-      if (!c) { const was = extra; extra = false; cards.forEach(c => { delete c.seen; }); box.replaceChildren(p(!cards.length ? 'No cards yet. Add one below.' : was ? 'That was every card.' : 'All caught up. Cards come back when it is time to review them.'), ...(cards.length ? [btn('Go through them all again', () => { extra = true; turn(); })] : [])); }
+      if (!c) { const was = extra; extra = false; seen.clear(); box.replaceChildren(p(!cards.length ? 'No cards yet. Add one below.' : was ? 'That was every card.' : 'All caught up. Cards come back when it is time to review them.'), ...(cards.length ? [btn('Go through them all again', () => { extra = true; turn(); })] : [])); }
       else {
-        const rate = g => { rateCard(c, g); record(r.courseId, r.name, g > 1 ? 1 : 0, .25); if (extra) c.seen = true; keep(); rows(); turn(); };
+        const rate = g => { rateCard(c, g); record(r.courseId, r.name, g > 1 ? 1 : 0, .25); if (extra) seen.add(c); keep(); rows(); turn(); };
         const face = el('div', { className: 'card', textContent: c.front });
-        const flip = btn('Show answer', () => { face.append(el('hr'), el('div', { textContent: c.back })); acts.replaceChildren(...[['Missed it', 1], ['Hard', 2], ['Got it', 3], ['Easy', 4]].map(([t, g]) => { const x = btn(t, () => rate(g), g === 3 ? 'main' : ''), d = Math.round((rateCard({ ...c }, g).next - Date.now()) / DAY); x.append(el('small', { textContent: g === 1 ? 'again now' : `in ${d} day${d === 1 ? '' : 's'}` })); return x; })); acts.className = 'actions rates'; acts.children[2].focus(); }, 'main'), acts = el('div', { className: 'actions' }, flip);
-        box.replaceChildren(p(extra ? 'Going through every card' : `${left} to review`, 'soft'), face, acts);
+        const recall = el('input', {type:'text',className:'recallLine',placeholder:'Try an answer first (optional)',ariaLabel:'Your recall attempt',autocomplete:'off'});
+        recall.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); flip.click(); } };
+        const flip = btn('Show answer', () => {
+          recall.hidden = true;
+          if (recall.value.trim()) face.append(p('Your answer · ' + recall.value.trim(), 'soft'));
+          face.append(el('hr'), el('div', { textContent: c.back })); acts.replaceChildren(...[['Missed it', 1], ['Hard', 2], ['Got it', 3], ['Easy', 4]].map(([t, g]) => { const x = btn(t, () => rate(g), g === 3 ? 'main' : ''), d = Math.round((rateCard({ ...c }, g).next - Date.now()) / DAY); x.append(el('small', { textContent: g === 1 ? 'again now' : `in ${d} day${d === 1 ? '' : 's'}` })); return x; })); acts.className = 'actions rates'; acts.children[2].focus(); }, 'main'), acts = el('div', { className: 'actions' }, flip);
+        box.replaceChildren(p(extra ? 'Going through every card' : `${left} to review`, 'soft'), face, recall, acts);
       }
     };
     const f = el('input', { type: 'text', placeholder: 'Front' }), b = el('input', { type: 'text', placeholder: 'Back' }); f.setAttribute('aria-label', 'Front'); b.setAttribute('aria-label', 'Back');
     const add = () => { if (!f.value.trim() || !b.value.trim()) return (f.value.trim() ? b : f).focus(); cards.push({ front: f.value.trim(), back: b.value.trim(), next: 0 }); f.value = b.value = ''; keep(); rows(); turn(); f.focus(); };
     b.onkeydown = e => { if (e.key === 'Enter') add(); };
     const rows = () => list.replaceChildren(el('summary', { textContent: `All cards (${cards.length})` }), ...cards.map(c => el('div', { className: 'feedRow' }, el('span', { textContent: `${c.front}: ${c.back}` }), btn('Remove', () => { cards.splice(cards.indexOf(c), 1); keep(); rows(); turn(); }))));
-    rows(); turn(); return [box, el('div', { className: 'askRow' }, f, b, btn('Add card', add)), list];
+    rows(); turn(); return [reviewHub.deckBar(r),box, el('div', { className: 'askRow' }, f, b, btn('Add card', add)), list];
   },
   test(r) {
     const d = r.data, foot = el('div'), qs = d.qs.map((q, n) => el('li', {}, mcq(q, d.scored ? d.mine[n] ?? -1 : d.mine[n], v => { d.mine[n] = v; keep(); }, !d.scored)));
@@ -240,7 +245,7 @@ function pickTool(t) {
   if (t === 'learn') t = learnBy(); tool = t; const x = TOOLS[t]; if (openRec && openRec.tool !== t) { openRec = null; $('result').replaceChildren(); }
   $('toolName').textContent = LEARN[t] ? 'Learn it' : x.name; $('howRow').hidden = !LEARN[t];
   $('howRow').replaceChildren(...Object.entries(LEARN).map(([k, name]) => { const b = btn('', () => { data.learnBy = k; save(); pickTool(k); }); b.dataset.how = k; b.append(icon(TOOL_PIC[k]), el('span', {}, name, ...tierTag(k))); b.setAttribute('aria-pressed', k === t); return b; })); $('toolHint').textContent = x.hint; drawMake(); note('');
-  focusName(); $('focusRow').hidden = t === 'grade'; $('gradeRows').hidden = t !== 'grade'; $('sumRow').hidden = t !== 'summary'; $('essayRow').hidden = t !== 'essay'; $('picRow').hidden = t !== 'diagram'; $('vidRow').hidden = t !== 'video'; $('blankDeck').hidden = t !== 'cards';
+  focusName(); $('focusRow').hidden = t === 'grade'; $('gradeRows').hidden = t !== 'grade'; $('sumRow').hidden = t !== 'summary'; $('essayRow').hidden = t !== 'essay'; $('picRow').hidden = t !== 'diagram'; $('vidRow').hidden = t !== 'video'; $('bulkDeck').hidden = $('blankDeck').hidden = t !== 'cards';
   if (me && !openRec) showExample(t);
   drawSaved();
 }

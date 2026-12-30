@@ -1,0 +1,39 @@
+#portableHint{font-size:13px;padding:8px 16px;background:var(--tint);margin:12px 16px 0;border-radius:10px}
+.dashShortcuts,.rhHeader,.rhEntry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dashShortcuts{gap:4px}
+.rhEntry{background:var(--accent);border-radius:22px;margin:16px 0 24px;padding:20px 24px}
+.rhEntry h2,#reviewHub h2{margin:4px 0 8px;font-size:28px;line-height:1.15;overflow-wrap:anywhere}
+.rhEntry p,.rhDeck p{margin:6px 0;overflow-wrap:anywhere}
+.rhEntry .actions,.rhDeck .actions,#reviewHub .actions{margin:0;flex-wrap:wrap}
+.rhTag{text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600}
+#reviewHub{width:min(560px,95vw);max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+#reviewHub::backdrop{background:color-mix(in srgb,var(--ink) 30%,transparent);backdrop-filter:blur(4px)}
+#reviewHub .rhHeader{margin-bottom:16px}
+.rhChart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0 24px;background:var(--tint);padding:14px 8px;border-radius:16px}
+.rhChart div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px;min-width:0}
+.rhChart b,.rhChart small{font-size:12px;font-variant-numeric:tabular-nums}
+.rhChart i{width:64%;border-radius:6px;background:var(--ink)}
+#reviewHub button,.rhEntry button,.rhDeck button{min-height:44px;overflow-wrap:anywhere}
+.rhRow{display:block;width:100%;border-radius:12px;text-align:left;margin:6px 0}
+.rhOptions{display:grid;gap:10px;margin-top:18px}
+.rhOptions button{border-radius:14px;text-align:left;padding:14px 16px;white-space:pre-wrap}
+.rhOptions .rhRight{opacity:1;background:var(--green);border:2px solid var(--ink)}
+.rhOptions .rhWrong{opacity:1;color:var(--late);text-decoration:line-through}
+#reviewHub progress{display:block;accent-color:var(--ink);width:100%;margin:10px 0 24px;height:8px}
+.rhPreview{max-height:38dvh;overflow:auto;padding:0 12px;background:var(--tint);margin-bottom:16px;border-radius:12px}
+@media(max-width:640px){
+ #reviewHub,.rhEntry{padding:18px}
+ #dashPage .dashTop{align-items:start;flex-wrap:wrap;gap:6px}
+ .dashShortcuts button{font-size:14px;padding:6px 12px}
+}
+#tools .rhEntry button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#tools .rhEntry button.main{background:var(--main);color:var(--on);border-color:var(--main)}
+#tools .rhEntry button:hover{outline:2px solid var(--ink);outline-offset:2px}
+#reviewHub select{max-width:100%;width:auto;min-height:42px}
+@media(max-width:480px){#portableHint{font-size:12px;margin-inline:10px}}
+.rhForecast{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rhForecast button{display:grid;text-align:center;border-radius:10px;font-size:13px;padding:8px 0;background:var(--tint)}
+.rhForecast button.rhOver{background:var(--mark);color:var(--markInk);text-decoration:underline}
+#dashPage .picks .rhShortcut{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--accent);color:var(--ink)}
+#writeError{background:var(--late);color:var(--bg);padding:16px}
+@media(max-width:420px){.rhForecast button{font-size:11px}}

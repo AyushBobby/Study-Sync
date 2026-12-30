@@ -47,8 +47,11 @@ $askClaude = {
   } catch { try { $c.Response.StatusCode = 502 } catch {} } finally { if ($q) { $q.Abort() }; if ($r) { $r.Close() }; try { $c.Response.Close() } catch {} }
 }
 
-$l = New-Object Net.HttpListener; $port = 5180; if ($env:STUDY_SYNC_TEST_PORT -match '^\d+$') { $port = [int]$env:STUDY_SYNC_TEST_PORT }; $self = "http://localhost:$port"; $l.Prefixes.Add("$self/"); $l.Start()
-Write-Host 'Study Sync is running at http://localhost:5180 (press Ctrl+C to stop)'
+$l = New-Object Net.HttpListener; $port = 5180; if ($env:STUDY_SYNC_TEST_PORT -match '^\d+$') { $port = [int]$env:STUDY_SYNC_TEST_PORT }; $self = "http://localhost:$port"; $l.Prefixes.Add("$self/"); try { $l.Start() } catch { Write-Error "Cannot start Study Sync at $self. Check whether another copy is open."; exit 1 }
+Write-Host "Study Sync is running at $self (press Ctrl+C to stop)"
+if ($env:STUDY_SYNC_LAUNCH -eq '1') {
+  try { Start-Process $self -ErrorAction Stop } catch { Write-Host "Open $self in your browser." }
+}
 while ($l.IsListening) {
   $task = $l.GetContextAsync(); while (-not $task.Wait(300)) {}
   $c = $task.Result; $handed = $false

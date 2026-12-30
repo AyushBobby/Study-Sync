@@ -29,6 +29,7 @@ async function refreshFeeds() {
   say(bad || `Up to date, checked ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`); draw(); drawFeeds();
 }
 async function addFeed() {
+  if (location.protocol === 'file:') { $('feedMsg').textContent = 'Use the Mac or Windows launcher to subscribe to a calendar.'; return; }
   const url = cleanLink($('feedUrl').value), msg = t => { $('feedMsg').textContent = t; };
   if (!url) { msg('Paste your calendar link first.'); return $('feedUrl').focus(); }
   if (/calendar\.google\.com\/calendar\/(u\/\d+\/)?(r|embed)/.test(url)) return msg('That is the calendar page, not the link. In its settings, copy "Secret address in iCal format".');
@@ -63,4 +64,9 @@ $('feedClose').onclick = () => $('feedDialog').close();
 $('useAddon').onclick = () => { $('feedDialog').close(); connect(); };
 setInterval(() => { if (!document.hidden) refreshFeeds(); }, 15 * 60000);
 // Start here: sign-in state first, then saved work.
-chain = boot();
+chain = boot().catch(error=>{
+  const alert=$('writeError');
+  alert.hidden=false;
+  alert.textContent='Study Sync could not start. Open it in a regular Chrome window with browser storage enabled. If you opened the portable file, try the desktop launcher.';
+  console.error(error);
+});

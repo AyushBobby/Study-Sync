@@ -1,0 +1,41 @@
+STUDY SYNC  /  LOCAL EDITION
+
+Unzip the whole folder. Stop any earlier copy running on port 5180 first.
+
+Quick start on either computer
+Open Study Sync Portable.html in Chrome. No installer or login is required.
+For cloud AI, calendar subscriptions or your previous localhost data,
+use the desktop launchers below. Portable storage is separate. Use the same
+browser profile and file location to return to your workspace.
+
+Mac
+Double-click Start Study Sync (Mac).command.
+If Finder reports a permissions problem, open Terminal, type bash followed
+by a space, drag the .command file onto the window and press Return.
+
+Windows
+Double-click Start Study Sync.bat in the extracted folder.
+If Windows policy blocks PowerShell, use the portable file. No need to
+change your security settings.
+
+Open http://localhost:5180 in Chrome. Leave the terminal open while you
+study. Close the terminal when finished. No GitHub login is required.
+
+Quick tour
+- Choose Try a sample class. On Home, choose Plan my time.
+- My week shows study minutes, missed work and upcoming deadlines.
+- Enter your minutes and start one block. Finish lets you log your time
+  and decide whether you completed the task.
+- Study > Flashcards > Paste your own flashcards accepts term: definition
+  pairs or two spreadsheet columns. No AI key is needed.
+- Open a deck and choose Quick quiz to practice or Share deck to download
+  a copy. On a second machine use Study > Import deck. Only the deck title
+  and pairs are shared. Your grades, tasks and study history stay local.
+- Study > Progress lets you try future scores without changing past grades.
+- Settings > AI and your data exports upcoming deadlines as a calendar file.
+
+Data stays in this browser profile at the same localhost address.
+Use a separate browser profile for a fresh demo. Local accounts and plans
+are for testing. AI features depend on browser support or a configured
+Claude key. Cloud AI sends prompt content to the provider. Keep private keys
+out of shared folders, archives and source control. See README.md for details.

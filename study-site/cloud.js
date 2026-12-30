@@ -2,7 +2,7 @@
 let cloud = false;
 const FAST = { model: 'claude-haiku-5-5', in: .1, out: .5 }, STRONG = { model: 'claude-sonnet-5-6', in: 2, out: 10 }; // prices per million tokens
 async function checkCloud() {
-  try { cloud = (await (await fetch('ai-status', { cache: 'no-store' })).text()) === 'ready'; } catch { cloud = false; }
+  try { cloud = location.protocol !== 'file:' && (await (await fetch('ai-status', { cache: 'no-store' })).text()) === 'ready'; } catch { cloud = false; }
   MAX_CHARS = cloud ? 60000 : 12000; if ($('aiWhich')) $('aiWhich').textContent = cloud ? 'Claude is connected. What you ask, and the parts of your files it needs, are sent to Anthropic to get an answer.' : "Using Chrome's free AI, which is slow and cannot read long books well."; return cloud;
 }
 // Claude's answer formats have no size limits, so those become instructions.

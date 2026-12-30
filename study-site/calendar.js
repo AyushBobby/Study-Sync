@@ -16,6 +16,7 @@ function closeToast() { clearTimeout(toastTimer); $('toast').hidden = true; cons
 
 function setDone(i, on) {
   i.done = on;
+  if (on && data.block?.id === i.id) delete data.block;
   if (on && i.repeat && i.dueAt && !i.nextId) {
     let at = i.dueAt; do at = addDays(at, +i.repeat); while (at < dayOf(Date.now()));
     i.nextId = newId(); data.items[i.nextId] = copyOf(i, i.nextId, at);

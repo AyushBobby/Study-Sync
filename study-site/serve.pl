@@ -15,6 +15,11 @@ my %words = (200 => 'OK', 400 => 'Bad Request', 401 => 'Unauthorized', 403 => 'F
 my $server = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => $port, Listen => 50, ReuseAddr => 1, Proto => 'tcp')
   or die "Study Sync could not start. It may already be running in another window. ($!)\n";
 $| = 1; print "Study Sync is running at $self\nKeep this window open. Press Control+C to stop.\n";
+if (($ENV{STUDY_SYNC_LAUNCH} || '') eq '1' && $^O eq 'darwin') {
+  if (system('/usr/bin/open', '-a', 'Google Chrome', $self) != 0) {
+    system('/usr/bin/open', $self);
+  }
+}
 $SIG{CHLD} = 'IGNORE';
 while (1) {
   my $c = $server->accept or next;
