@@ -6,7 +6,7 @@ This is a **test version**. It runs only on your own computer, payments are not 
 
 ## What you need
 
-- A Windows computer
+- A Mac or Windows computer
 - Google Chrome
 - A free [GitHub](https://github.com) account
 - [GitHub Desktop](https://desktop.github.com)
@@ -16,11 +16,15 @@ This is a **test version**. It runs only on your own computer, payments are not 
 1. Accept the project invite in your email.
 2. Open GitHub Desktop and sign in.
 3. Choose **File > Clone repository**, pick **Study-Sync**, and click **Clone**. This puts your own copy on your computer.
-4. Click **Show in Explorer** to open the folder.
-5. Double-click **Start Study Sync**. If Windows warns you about the file, check that it came from this project before you allow it.
+4. Click **Show in Finder** (Mac) or **Show in Explorer** (Windows) to open the folder.
+5. Start the website:
+   - **Mac:** double-click **Start Study Sync (Mac)**.
+   - **Windows:** double-click **Start Study Sync**.
+
+   If your computer warns you about the file, check that it came from this project before you allow it.
 6. The website opens at http://localhost:5180. If it does not load right away, refresh the page.
 
-Keep the black window open while you use the website. Close it when you are done.
+Keep the window with the text open while you use the website. Close it when you are done.
 
 ## Look around
 
@@ -64,8 +68,9 @@ For faster answers, you can use your own Claude API key. It costs money for each
 
 | Problem | Try this |
 |---|---|
-| The page does not load | Check that the black window is open, then refresh |
-| The black window shows an error | Study Sync may already be running. Close the other black window and try again |
+| The page does not load | Check that the window with the text is still open, then refresh |
+| The window shows an error | Study Sync may already be running. Close the other window and try again |
+| On a Mac, the start file will not open | Open the Terminal app, type `bash` and a space, drag **Start Study Sync (Mac)** into the window, and press Return |
 | Your change does not show up | Save the file, then refresh the page |
 | You cannot see someone's changes | Click **Fetch origin**, then **Pull origin**. They also need to have pushed them |
 | GitHub Desktop says there is a **conflict** | You both changed the same lines. Do not guess: talk to each other, or ask Claude Code to help you combine them |

@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "study-site", "runtimeExecutable": "powershell", "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "study-site/serve.ps1"], "port": 5180 }
+    { "name": "study-site", "runtimeExecutable": "powershell", "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "study-site/serve.ps1"], "port": 5180 },
+    { "name": "study-site-mac", "runtimeExecutable": "perl", "runtimeArgs": ["study-site/serve.pl"], "port": 5180 }
   ]
 }

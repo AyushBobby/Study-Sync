@@ -1,13 +1,13 @@
 # Study Sync
 
-A study planner and AI tutor for high school and college students. Plans: Free, Plus ($5), Pro ($10). This is a test version that runs on one Windows computer.
+A study planner and AI tutor for high school and college students. Plans: Free, Plus ($5), Pro ($10). This is a test version that runs on one computer, Mac or Windows.
 
 ## Run it
-Double-click `Start Study Sync.bat`, or start `study-site` from `.claude/launch.json`. It opens at http://localhost:5180. There is no build step and nothing to install.
+Windows: double-click `Start Study Sync.bat`, or start `study-site` from `.claude/launch.json`. Mac: double-click `Start Study Sync (Mac).command`, or start `study-site-mac`. It opens at http://localhost:5180. There is no build step and nothing to install.
 
 ## Layout
 - `study-site/`: the website. Plain HTML, CSS and JavaScript, saved in the browser with IndexedDB.
-- `study-site/serve.ps1`: the local server. It also passes AI requests to Claude.
+- `study-site/serve.ps1` (Windows) and `serve.pl` (Mac): the local server. It also passes AI requests to Claude. Both must do the same thing, so change them together.
 - `study-site/ai.js` and `cloud.js`: every AI request goes through `think()`. Claude is used when a key exists, otherwise Chrome's built-in AI.
 - `study-site/video.js`, `study.js`, `know.js`, `shell.js`, `home.js`: video lessons, study tools, "I don't get this", app pages, homepage.
 - `study-sync/`: an older Chrome extension experiment. Google's and Canvas's terms have not been checked for it.

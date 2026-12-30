@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Mac files need Mac line endings, Windows files need Windows ones
+*.command text eol=lf
+*.pl text eol=lf
+*.bat text eol=crlf
